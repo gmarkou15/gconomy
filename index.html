@@ -77,14 +77,13 @@ nav{display:flex;gap:4px;margin-left:auto;padding:3px;border:1.5px solid #c3d6db
 <section id="home" hidden>
 <style>
 #lead{font-size:16px}#sub{font-size:15px}#big{font-size:clamp(42px,11vw,54px);line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:4px 0 16px;white-space:nowrap}
-#scale{position:relative;height:48px;border-top:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 5%) 0 0/100% 12px no-repeat}
-#pin{position:absolute;top:-12px;width:4px;height:34px;margin-left:-2px;background:#c3d6db;transition:left .35s}
-#scale span{position:absolute;bottom:0;font-size:14px;color:var(--soft)}
+#bar{height:14px;border-radius:7px;background:#ffffff2e;overflow:hidden}#pin{display:block;height:100%;width:0;border-radius:7px;background:#c3d6db;transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s}#bar.full #pin{background:#ffb4a6}
+#marks{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;color:var(--soft)}
 #fq{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px;max-width:400px}#fq>*{min-height:44px;font-size:16px}
 #hero{margin-top:-20px;padding:20px 0 18px;box-shadow:0 0 0 100vmax #7a1420;clip-path:inset(0 -100vmax)}
 </style>
 <div id="hero" class="brand"><h1 id="lead"></h1><div id="big"></div>
-<div id="scale" aria-hidden="true"><i id="pin"></i><span style="left:0">0 €</span><span id="max" style="right:0"></span></div>
+<div id="scale"><div id="bar" aria-hidden="true"><i id="pin"></i></div><div id="marks"><span id="used"></span><span id="max"></span></div></div>
 <p id="sub" style="margin-top:12px"></p><p id="streak"></p></div>
 <form id="fq"><input id="q" aria-label="Νέο έξοδο ή έσοδο" autocomplete="off" enterkeyhint="done" placeholder="καφές 3,50"><button class="main">Προσθήκη</button></form>
 <style>#quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#quick button{display:flex;align-items:center;gap:7px;min-height:44px;border-radius:22px;background:var(--card);font-size:15px;padding:0 14px 0 8px}#quick .ic{width:28px;height:28px;border-radius:50%}#quick .ic svg{width:16px;height:16px}#warn p{margin-top:8px;font-weight:600;color:var(--hot)}</style>
@@ -293,9 +292,9 @@ function draw(){
   $('setup').hidden=!!S||!synced;$('nav').hidden=!S;for(const x of['home','month','set'])$(x).hidden=!S||tab!==x;for(const x of PAGES)$('p-'+x).hidden=!S||tab!==x;if(!S)return;
   document.querySelectorAll('#nav [data-tab]').forEach(b=>b.dataset.tab===(PAGES.includes(tab)?'home':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=model(),short=m.avail<0,over=!short&&m.left<0,L=list();
-  $('lead').textContent=short?'Σου λείπουν':over?'Ξεπέρασες το σημερινό κατά':'Μπορείς να ξοδέψεις σήμερα';
-  count($('big'),short?-m.avail:Math.abs(m.left));$('scale').hidden=short;$('max').textContent=eur(Math.max(0,m.per));$('pin').style.left=(m.per>0?Math.min(100,Math.max(0,m.left/m.per*100)):0)+'%';
-  $('sub').textContent=short?`για να καλυφθούν τα πάγια και η αποταμίευση ως ${day(m.end)}.`:`Ξόδεψες ${eur(m.spent)} σήμερα.`+(m.morrow!==null?` Αν σταματήσεις εδώ, από αύριο έχεις ${eur(Math.max(0,m.morrow))} την ημέρα.`:'');
+  $('lead').textContent=short?'Σου λείπουν':over?'Ξεπέρασες το σημερινό κατά':'Διαθέσιμο ποσό ημέρας';
+  count($('big'),short?-m.avail:Math.abs(m.left));$('scale').hidden=short;$('max').textContent='από '+eur(Math.max(0,m.per));$('used').textContent='Ξόδεψες '+eur(m.spent);$('pin').style.width=(m.per>0?Math.min(100,m.spent/m.per*100):m.spent?100:0)+'%';$('bar').classList.toggle('full',over);
+  $('sub').textContent=short?`για να καλυφθούν τα πάγια και η αποταμίευση ως ${day(m.end)}.`:(m.morrow!==null?`Αν σταματήσεις εδώ, από αύριο έχεις ${eur(Math.max(0,m.morrow))} την ημέρα.`:'');
   const st=streak().now;$('streak').hidden=st.n<1;$('streak').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>'+(st.n===1?'Χθες έμεινες μέσα στο ποσό σου':st.n+' μέρες μέσα στο ποσό σου')+(st.ice?'':'. Μία υπέρβαση συγχωρέθηκε');
   const yd=past()[ago(1)],lo=yd?yd.per-yd.spent:0,ask=S.asked!==m.t&&lo>=100&&lo<=m.avail;
   $('over').innerHTML=ask?`<div class="box"><b>Χθες σου περίσσεψαν ${eur(lo)}</b><p class="soft">${yd.any?'Τι να τα κάνω;':'Δεν έγραψες κανένα έξοδο. Αν ξέχασες κάτι, πρόσθεσέ το πρώτα, π.χ. χθες καφές 3.'}</p><div class="acts">${(S.pots||[]).map(x=>`<button data-left="${esc(x.id)}">Κουμπαράς: ${esc(x.name)}</button>`).join('')}<button data-left="aside">Στην άκρη</button><button data-left="">Στις επόμενες μέρες</button></div></div>`:'';left0=lo;
