@@ -86,15 +86,19 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 </style>
 <div id="hero" class="brand"><h1 id="lead"></h1><div id="big"></div>
 <div id="scale" aria-hidden="true"><i id="pin"></i><span style="left:0">0 €</span><span id="max" style="right:0"></span></div>
-<p id="sub" style="margin-top:12px"></p></div>
+<p id="sub" style="margin-top:12px"></p><p id="streak"></p></div>
 <form id="fq"><input id="q" aria-label="Νέο έξοδο ή έσοδο" autocomplete="off" enterkeyhint="done" placeholder="καφές 3,50"><button class="main">Προσθήκη</button></form>
 <style>#quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#quick button{display:flex;align-items:center;gap:7px;min-height:44px;border-radius:22px;background:var(--card);font-size:15px;padding:0 14px 0 8px}#quick .ic{width:28px;height:28px;border-radius:50%}#quick .ic svg{width:16px;height:16px}#warn p{margin-top:8px;font-weight:600;color:var(--hot)}</style>
+<style>.box{border:1.5px solid var(--btn);border-radius:12px;padding:14px;margin-top:14px}.box b{font-weight:600}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts select{width:auto;flex:1}#streak{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:15px}#streak svg{width:18px;height:18px;fill:none;stroke:#c3d6db;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}</style>
+<button id="can" style="margin-top:8px;min-height:44px">Μου φτάνουν;</button><div id="afford" aria-live="polite"></div>
 <div id="quick" role="group" aria-label="Συχνά έξοδα, προσθήκη με ένα πάτημα"></div><div id="warn"></div>
 <p class="soft" style="margin-top:6px">Για έσοδο: +50 δώρο. Για άλλη μέρα: χθες σουβλάκι 4</p>
 <div id="remind" class="row" style="margin-top:20px;border:1.5px solid var(--hot);border-radius:12px;padding:12px" hidden><span><span style="font-weight:600">Κράτα ένα αντίγραφο</span><span class="soft" id="rtext"></span></span><button class="main" id="rbtn">Αποθήκευση</button></div>
+<div id="over"></div>
 <div id="due"></div>
 <details style="margin-top:14px"><summary>Πώς βγαίνει το ποσό</summary><div id="calc"></div></details>
 <div class="head"><h2>Κουμπαράδες</h2><button data-sheet="pot">Νέος</button></div><p id="aside"></p><div id="pots" style="margin-top:8px"></div>
+<div id="debts"></div>
 <h2>Τελευταία</h2><div id="last"></div>
 </section>
 
@@ -129,6 +133,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 <button id="moved" style="width:100%">Τα μετέφερα σε άλλο λογαριασμό</button>
 <h2>Σταθερά έσοδα</h2><div id="ins"></div><button data-sheet="rec" data-kind="in">Προσθήκη εσόδου</button>
 <h2>Όρια ανά κατηγορία</h2><div id="lims"></div>
+<h2>Χρωστούμενα</h2><p class="soft">Γράψε στην αρχική «δάνεισα Νίκο 20» ή «χρωστάω Μαρία 15», ή πρόσθεσέ το από εδώ.</p><button data-sheet="debt" style="margin-top:10px">Νέο χρωστούμενο</button>
+<h2>Συνδρομές</h2><p id="subsum" class="soft"></p><div id="subs" style="margin-top:8px"></div><button data-sheet="rec" data-kind="sub">Προσθήκη συνδρομής</button>
 <h2>Πάγια έξοδα</h2><div id="outs"></div><button data-sheet="rec" data-kind="out">Προσθήκη πάγιου</button>
 <h2>Μεταφορά από το Claude</h2><p class="soft">Φέρε όσα έγραψες στην έκδοση που τρέχει μέσα στο Claude.</p><button data-sheet="paste" style="margin-top:10px">Επικόλληση δεδομένων</button>
 <h2>Αντίγραφο ασφαλείας</h2><p class="soft" id="xback"></p>
@@ -167,7 +173,7 @@ const parse=s=>{const m=[...s.matchAll(/\d[\d.,]*/g)];if(!m.length)return null;
 /* Μέρα στην αρχή ή στο τέλος: χθες, προχθές, Τρίτη, 21/12. Δίνει {s, d}, ή d=null αν η μέρα δεν στέκει */
 const DAYS={κυριακη:0,δευτερα:1,τριτη:2,τεταρτη:3,πεμπτη:4,παρασκευη:5,σαββατο:6};
 const when=s=>{const back=n=>{const d=at(today());d.setDate(d.getDate()-n);return iso(d)};
-  const one=w=>{const k=norm(w);if(k==='σημερα')return today();if(/^ε?χ[θτ]εσ$/.test(k))return back(1);if(/^προχ[θτ]εσ$/.test(k))return back(2);
+  const one=w=>{const k=norm(w);if(k==='σημερα')return today();if(/^ε?χ[θτ]εσ$/.test(k))return ago(1);if(/^προχ[θτ]εσ$/.test(k))return ago(2);
     if(k in DAYS)return back((at(today()).getDay()-DAYS[k]+7)%7||7);
     const m=k.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?$/);if(m){const y=m[3]?(m[3].length===2?'20':'')+m[3]:today().slice(0,4),d=y+'-'+pad(+m[2])+'-'+pad(+m[1]);return iso(at(d))===d&&d<=today()?d:null}};
   const w=s.trim().split(/\s+/);if(w.length<2||/^1\/2$/.test(w[0])&&/^κιλ/.test(norm(w[1])))return{s,d:today()};
@@ -178,7 +184,9 @@ const when=s=>{const back=n=>{const d=at(today());d.setDate(d.getDate()-n);retur
 const stamp=d=>d<iso(new Date(S.bal.t))?at(d).getTime():Date.now();
 const CATS={'Φαγητό και καφές':'καφε φρεντο φρεδο εσπρεσο καπουτσιν σουβλακ πιτσ γυρο φαγητ φαι delivery ντελιβερι efood wolt burger μπεργκερ ταβερν κρεπ τυροπιτ εστιατορ σαντουιτσ τοστ','Σούπερ μάρκετ':'σουπερ μαρκετ σκλαβεν λιντλ lidl μασουτη γαλα ψωμι μαναβ φουρνο κρεοπωλ','Μετακινήσεις':'βενζιν ταξι λεωφορ κτελ εισιτηρ παρκινγκ διοδι τρενο uber καυσιμ','Σπίτι και λογαριασμοί':'ενοικ ρευμα δεη υδρευσ ιντερνετ internet κινητο κοινοχρηστ τηλεφων λογαριασμ','Διασκέδαση':'σινεμα ποτο μπυρ μπιρ μπαρ netflix spotify συναυλ παιχνιδ θεατρ','Υγεία':'φαρμακ γιατρ οδοντ γυμναστ','Σπουδές':'βιβλι φωτοτυπ σημειωσ τετραδ','Ψώνια':'ρουχ παπουτσ δωρ zara amazon skroutz','Άλλα':''};
 /* Εικονίδια: Lucide, άδεια ISC, lucide.dev */
-const LOOK={"Φαγητό και καφές":["#b0502a",'<path d="M10 2v2"/> <path d="M14 2v2"/> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/> <path d="M6 2v2"/>'],"Σούπερ μάρκετ":["#4b7a37",'<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/>'],"Μετακινήσεις":["#2c6c9e",'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/> <circle cx="7" cy="17" r="2"/> <path d="M9 17h6"/> <circle cx="17" cy="17" r="2"/>'],"Σπίτι και λογαριασμοί":["#7557a0",'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],"Διασκέδαση":["#ad3668",'<path d="m12.296 3.464 3.02 3.956"/> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/> <path d="m6.18 5.276 3.1 3.899"/>'],"Υγεία":["#1c8178",'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/> <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'],"Σπουδές":["#87661a",'<path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>'],"Ψώνια":["#4f5bb0",'<path d="M16 10a4 4 0 0 1-8 0"/> <path d="M3.103 6.034h17.794"/> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>'],"Άλλα":["#5a6d75",'<circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/>'],"Έσοδο":["#2a7a4b",'<path d="M17 7 7 17"/> <path d="M17 17H7V7"/>'],"Αποταμίευση":["#34505a",'<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/> <path d="M16 10h.01"/> <path d="M2 8v1a2 2 0 0 0 2 2h1"/>']};
+const LOOK={"Χρωστούμενα":["#7a5a3c",'<path d="m11 17 2 2a1 1 0 1 0 3-3"/> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/> <path d="m21 3 1 11h-2"/> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/> <path d="M3 4h8"/>'],"Φαγητό και καφές":["#b0502a",'<path d="M10 2v2"/> <path d="M14 2v2"/> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/> <path d="M6 2v2"/>'],"Σούπερ μάρκετ":["#4b7a37",'<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/>'],"Μετακινήσεις":["#2c6c9e",'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/> <circle cx="7" cy="17" r="2"/> <path d="M9 17h6"/> <circle cx="17" cy="17" r="2"/>'],"Σπίτι και λογαριασμοί":["#7557a0",'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],"Διασκέδαση":["#ad3668",'<path d="m12.296 3.464 3.02 3.956"/> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/> <path d="m6.18 5.276 3.1 3.899"/>'],"Υγεία":["#1c8178",'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/> <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'],"Σπουδές":["#87661a",'<path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>'],"Ψώνια":["#4f5bb0",'<path d="M16 10a4 4 0 0 1-8 0"/> <path d="M3.103 6.034h17.794"/> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>'],"Άλλα":["#5a6d75",'<circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/>'],"Έσοδο":["#2a7a4b",'<path d="M17 7 7 17"/> <path d="M17 17H7V7"/>'],"Αποταμίευση":["#34505a",'<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/> <path d="M16 10h.01"/> <path d="M2 8v1a2 2 0 0 0 2 2h1"/>']};
+/* Κινήσεις που δεν είναι έξοδα ή έσοδα: μεταφορές και δανεικά */
+const off=e=>['save','debt','loan'].includes(e.r);
 const icon=c=>{const x=LOOK[c]||LOOK["Άλλα"];return`<i class="ic" style="background:${x[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg></i>`};
 const guess=n=>{const k=norm(n),l=(S.learn||[]).find(x=>x[0]===k);if(l)return l[1];const w=k.split(/\s+/);
   for(const c in CATS)if(CATS[c].split(' ').some(p=>p&&w.some(x=>x.startsWith(p))))return c;return'Άλλα'};
@@ -196,15 +204,17 @@ const saveS=(p,m)=>synced?run(()=>store.put('settings',{...S,...p}),m):(toast('�
 const occ=r=>{const out=[],[y,m]=r.from.split('-').map(Number),n=new Date(),end=n.getFullYear()*12+n.getMonth()+2;
   for(let i=y*12+m-1;i<=end;i++){const Y=Math.floor(i/12),M=i%12,p=Y+'-'+pad(M+1),d=p+'-'+pad(Math.min(r.day,new Date(Y,M+1,0).getDate())),id='r_'+r.id+'_'+p;
     if(d>=r.from&&!E.has(id))out.push({r,d,p,id})}return out};
+/* Χρωστούμενα. lent: δάνεισα, due: μου χρωστάνε, cash: δανείστηκα, owe: χρωστάω */
+const owing=x=>x.kind==='cash'||x.kind==='owe';
 const model=()=>{const t=today(),es=[...E.values()],inc=S.rec.filter(r=>r.kind==='in');
   const bal=S.bal.c+es.filter(e=>e.t>S.bal.t).reduce((a,e)=>a+e.c,0);
   const spent=-es.filter(e=>e.c<0&&!e.r&&e.d===t).reduce((a,e)=>a+e.c,0);
   const io=inc.flatMap(occ),fut=io.filter(o=>o.d>t).sort((a,b)=>a.d<b.d?-1:1)[0];
   const n=new Date(),end=fut?fut.d:iso(new Date(n.getFullYear(),n.getMonth()+1,1,12)),days=Math.max(1,gap(t,end));
   const bills=S.rec.filter(r=>r.kind==='out').flatMap(occ).filter(o=>o.d<end).sort((a,b)=>a.d<b.d?-1:1),fixed=bills.reduce((a,o)=>a+o.r.c,0);
-  const g=new Date(S.goalT),cyc=inc.length?new Set(es.filter(e=>e.c>0&&e.r&&e.t>S.goalT).map(e=>e.p)).size:(n.getFullYear()-g.getFullYear())*12+n.getMonth()-g.getMonth();
-  const saved=Math.max(0,S.kept+S.goal*(1+cyc)),potted=(S.pots||[]).reduce((a,x)=>a+x.c,0),avail=bal+spent-fixed-saved-potted,per=Math.floor(avail/days);
-  return{t,bal,spent,fut,end,days,bills,fixed,saved,potted,avail,per,left:per-spent,morrow:days>1?Math.floor((avail-spent)/(days-1)):null,late:io.filter(o=>o.d<=t)}};
+  const g=new Date(S.goalT),cyc=inc.length?new Set(es.filter(e=>e.c>0&&e.p&&e.t>S.goalT).map(e=>e.p)).size:(n.getFullYear()-g.getFullYear())*12+n.getMonth()-g.getMonth();
+  const saved=Math.max(0,S.kept+S.goal*(1+cyc)),potted=(S.pots||[]).reduce((a,x)=>a+x.c,0),owed=(S.debts||[]).filter(x=>owing(x)).reduce((a,x)=>a+x.c,0),avail=bal+spent-fixed-saved-potted-owed,per=Math.floor(avail/days);
+  return{t,bal,spent,fut,end,days,bills,fixed,saved,potted,owed,avail,per,left:per-spent,morrow:days>1?Math.floor((avail-spent)/(days-1)):null,late:io.filter(o=>o.d<=t)}};
 
 /* Ποσό που μετρά ως τη νέα τιμή */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -212,13 +222,34 @@ const count=(el,to)=>{if(el._to===to)return;const from=el._now??0,t0=performance
   if(calm.matches)return put(to);const f=t=>{if(el._to!==to)return;const k=Math.min(1,Math.max(0,(t-t0)/550));put(k<1?Math.round(from+(to-from)*(1-(1-k)**3)):to);if(k<1)requestAnimationFrame(f)};put(from);requestAnimationFrame(f)};
 const play=el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('in'),750)};
 let fresh={id:'',t:0};const age=id=>id===fresh.id&&Date.now()-fresh.t<800?` new" style="animation-delay:-${Date.now()-fresh.t}ms`:'';
-const spentIn=(m,upto=31)=>-[...E.values()].reduce((a,e)=>e.c<0&&e.r!=='save'&&e.d.startsWith(m)&&+e.d.slice(8)<=upto?a+e.c:a,0);
+const spentIn=(m,upto=31)=>-[...E.values()].reduce((a,e)=>e.c<0&&!off(e)&&e.d.startsWith(m)&&+e.d.slice(8)<=upto?a+e.c:a,0);
 const shift=(m,n)=>{const d=at(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)};
-const item=([id,e],d)=>`<button class="row${age(id)}" data-sheet="entry" data-id="${esc(id)}">${icon(e.c<0?e.cat:'Έσοδο')}<span><span>${esc(e.n)}</span><span class="soft">${e.c<0?esc(e.cat):'Έσοδο'}${d?' · '+day(e.d):''}</span></span><b>${e.c>0?'+':''}${eur(e.c)}</b></button>`;
+const item=([id,e],d)=>`<button class="row${age(id)}" data-sheet="entry" data-id="${esc(id)}">${icon(e.c<0||off(e)?e.cat:'Έσοδο')}<span><span>${esc(e.n)}</span><span class="soft">${e.c<0||off(e)?esc(e.cat):'Έσοδο'}${d?' · '+day(e.d):''}</span></span><b>${e.c>0?'+':''}${eur(e.c)}</b></button>`;
 const list=()=>[...E].filter(([,e])=>e.c).sort((a,b)=>a[1].d===b[1].d?b[1].t-a[1].t:a[1].d<b[1].d?1:-1);
-let pick='',quick=[];
+/* Για κάθε περασμένη μέρα του κύκλου: πόσα είχε και πόσα ξόδεψε. Πάει προς τα πίσω από το σήμερα */
+const past=()=>{const m=model(),es=[...E.values()],inc=S.rec.filter(r=>r.kind==='in'),ids=new Set(inc.map(r=>r.id)),first=!inc.length&&m.t.endsWith('-01');
+  const late=m.late.map(o=>o.d).sort()[0],end=late||(first?m.t:m.end),pay=es.filter(e=>e.p&&(e.c>0||ids.has(e.r))).map(e=>e.d).sort().at(-1)||'';
+  const floor=[iso(new Date(S.bal.t)),pay,inc.length?'':first?shift(m.t.slice(0,7),-1)+'-01':m.t.slice(0,7)+'-01'].sort().at(-1),out={};
+  let A=m.avail+m.bills.filter(o=>o.d>=end).reduce((a,o)=>a+o.r.c,0),n=gap(m.t,end),d=m.t;
+  for(;;){const x=at(d);x.setDate(x.getDate()-1);const q=iso(x);if(q<floor)break;const day=es.filter(e=>e.d===q&&e.c<0&&!e.r),sp=-day.reduce((a,e)=>a+e.c,0);
+    A+=sp-es.filter(e=>e.d===d&&e.t>S.bal.t&&(!e.r&&e.c>0||e.r==='debt')).reduce((a,e)=>a+e.c,0);n++;if(n>0)out[q]={per:Math.floor(A/n),spent:sp,any:day.length>0};d=q}
+  return out};
+const ago=n=>{const d=at(today());d.setDate(d.getDate()-n);return iso(d)};
+/* Σερί: μία υπέρβαση συγχωρείται, και η συγχώρεση ξανακερδίζεται κάθε 7 καλές μέρες */
+const judge=(st,x)=>{if(!x)return st;let{n,ice}=st;if(x.per>=0&&x.spent<=x.per){n++;if(n%7===0)ice=1}else if(ice&&n)ice=0;else{n=0;ice=1}return{...st,n,ice}};
+const streak=()=>{let st=S.streak||{n:0,ice:1,d:'2000-01-01'};const h=past(),y=ago(1),ds=Object.keys(h).filter(d=>d>st.d&&d<y).sort();for(const d of ds)if(ds.length<2||h[d].any)st=judge(st,h[d]);return{keep:{...st,d:ago(2)},now:st.d<y?judge(st,h[y]):st}};
+/* Κλείνει το χθες πριν αλλάξει κύκλος ή υπόλοιπο, γιατί μετά δεν υπολογίζεται */
+const seal=()=>({...streak().now,d:ago(1)});
+let settled='';const settle=()=>{if(!S||!synced||settled===today())return;settled=today();if(!S.streak||S.streak.d<ago(2))store.put('settings',{...S,streak:streak().keep}).catch(()=>{})};
+const KIND={lent:'Δάνεισα χρήματα',due:'Μου χρωστάνε, χωρίς να έδωσα μετρητά',cash:'Δανείστηκα χρήματα',owe:'Χρωστάω, γιατί πλήρωσε άλλος'};
+const newDebt=async(kind,who,c,d=today())=>{const id=uid(),eid='e_'+id,mv=kind==='lent'?-c:kind==='cash'?c:0;fresh={id:eid,t:Date.now()};
+  return run(async()=>{if(mv)await store.put(eid,{n:kind==='lent'?'Δάνεισα: '+who:'Δανείστηκα: '+who,c:mv,cat:'Χρωστούμενα',r:kind==='lent'?'debt':'loan',d,t:stamp(d)});await store.put('settings',{...S,debts:[...(S.debts||[]),{id,who,c,kind,d}]})},
+    who+(owing({kind})?': χρωστάς ':': σου χρωστά ')+eur(c),async()=>{if(mv)await store.del(eid);await store.put('settings',{...S,debts:S.debts.filter(x=>x.id!==id)})})};
+const asDebt=s=>{const k=norm(s),kind=/^μου χρωστ/.test(k)?'due':/^δανειστηκα/.test(k)?'cash':/^δανεισα/.test(k)?'lent':/^χρωστα?ω/.test(k)?'owe':'';if(!kind)return null;
+  const q=parse(s),w=q?q.n.split(' ').slice(kind==='due'?2:1):[];while(w.length&&/^(στ?ον?|στ?ην?|στ?ο|στουσ|στισ|απο|τον?|την?|ο|η|του|τησ|ευρω)$/.test(norm(w[0])))w.shift();return{kind,who:w.join(' '),c:q?Math.abs(q.c):0}};
+let pick='',quick=[],left0=0;
 const limit=c=>(S.limits||[]).find(x=>x[0]===c)?.[1]||0;
-const spentCat=(c,m)=>-[...E.values()].reduce((a,e)=>e.c<0&&e.r!=='save'&&e.cat===c&&e.d.startsWith(m)?a+e.c:a,0);
+const spentCat=(c,m)=>-[...E.values()].reduce((a,e)=>e.c<0&&!off(e)&&e.cat===c&&e.d.startsWith(m)?a+e.c:a,0);
 /* Έξοδα ανά ημέρα, χωρίς πάγια και κουμπαράδες */
 const daily=m=>{const d=at(m+'-01'),o=Array(new Date(d.getFullYear(),d.getMonth()+1,0).getDate()).fill(0);for(const e of E.values())if(e.c<0&&!e.r&&e.d.startsWith(m))o[+e.d.slice(8)-1]-=e.c;return o};
 /* Τα πιο συχνά έξοδα των τελευταίων 60 ημερών, ένα ποσό ανά όνομα */
@@ -240,11 +271,16 @@ function draw(){
   $('lead').textContent=short?'Σου λείπουν':over?'Ξεπέρασες το σημερινό κατά':'Μπορείς να ξοδέψεις σήμερα';
   count($('big'),short?-m.avail:Math.abs(m.left));$('scale').hidden=short;$('max').textContent=eur(Math.max(0,m.per));$('pin').style.left=(m.per>0?Math.min(100,Math.max(0,m.left/m.per*100)):0)+'%';
   $('sub').textContent=short?`για να καλυφθούν τα πάγια και η αποταμίευση ως ${day(m.end)}.`:`Ξόδεψες ${eur(m.spent)} σήμερα.`+(m.morrow!==null?` Αν σταματήσεις εδώ, από αύριο έχεις ${eur(Math.max(0,m.morrow))} την ημέρα.`:'');
+  const st=streak().now;$('streak').hidden=st.n<1;$('streak').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>'+(st.n===1?'Χθες έμεινες μέσα στο ποσό σου':st.n+' μέρες μέσα στο ποσό σου')+(st.ice?'':'. Μία υπέρβαση συγχωρέθηκε');
+  const yd=past()[ago(1)],lo=yd?yd.per-yd.spent:0,ask=S.asked!==m.t&&lo>=100&&lo<=m.avail;
+  $('over').innerHTML=ask?`<div class="box"><b>Χθες σου περίσσεψαν ${eur(lo)}</b><p class="soft">${yd.any?'Τι να τα κάνω;':'Δεν έγραψες κανένα έξοδο. Αν ξέχασες κάτι, πρόσθεσέ το πρώτα, π.χ. χθες καφές 3.'}</p><div class="acts">${(S.pots||[]).map(x=>`<button data-left="${esc(x.id)}">Κουμπαράς: ${esc(x.name)}</button>`).join('')}<button data-left="aside">Στην άκρη</button><button data-left="">Στις επόμενες μέρες</button></div></div>`:'';left0=lo;
+  $('debts').innerHTML=(S.debts||[]).length?'<h2>Χρωστούμενα</h2>'+S.debts.map(x=>`<div class="row">${icon('Χρωστούμενα')}<span><span>${esc(x.who)} · ${eur(x.c)}</span><span class="soft">${owing(x)?'Χρωστάς':'Σου χρωστά'} από ${day(x.d)}</span></span><button data-sheet="settle" data-id="${esc(x.id)}">${owing(x)?'Τα έδωσα':'Μου τα έδωσε'}</button></div>`).join(''):'';
+  const subs=S.rec.filter(r=>r.kind==='out'&&r.sub),sm=subs.reduce((a,r)=>a+r.c,0);$('subsum').textContent=sm?`${eur(sm)} τον μήνα, δηλαδή ${eur(sm*12)} τον χρόνο.`:'Netflix, Spotify, γυμναστήριο. Θα βλέπεις πόσο κοστίζουν όλες μαζί τον χρόνο.';
   const due=[...m.late,...m.bills,...(m.fut&&gap(m.t,m.fut.d)<8?[m.fut]:[])];
   $('due').innerHTML=due.length?'<h2>Σε εκκρεμότητα</h2>'+due.map(o=>`<div class="row" style="flex-wrap:wrap"><span><span>${esc(o.r.name)} · ${eur(o.r.c)}</span><span class="soft">${o.d<=m.t?'Από ':''}${day(o.d)}</span></span><button class="${o.d<=m.t?'main':''}" data-ok="${esc(o.id)}">${o.r.kind==='in'?'Μπήκε':'Πληρώθηκε'}</button>${o.d<=m.t?`<button data-skip="${esc(o.id)}">Όχι αυτόν τον μήνα</button>`:''}</div>`).join(''):'';
-  $('calc').innerHTML=[['Υπόλοιπο στην αρχή της ημέρας',m.bal+m.spent],['Απλήρωτα πάγια',-m.fixed],['Αποταμίευση στην άκρη',-m.saved],...(m.potted?[['Στους κουμπαράδες',-m.potted]]:[]),['Διαθέσιμα',m.avail]].map(x=>`<div class="row"><span>${x[0]}</span><b>${eur(x[1])}</b></div>`).join('')+`<div class="row"><span>${m.fut?'Μέρες ως το επόμενο έσοδο':'Μέρες ως το τέλος του μήνα'}, ${day(m.end)}</span><b>÷ ${m.days}</b></div>`;
+  $('calc').innerHTML=[['Υπόλοιπο στην αρχή της ημέρας',m.bal+m.spent],['Απλήρωτα πάγια',-m.fixed],['Αποταμίευση στην άκρη',-m.saved],...(m.potted?[['Στους κουμπαράδες',-m.potted]]:[]),...(m.owed?[['Όσα χρωστάς',-m.owed]]:[]),['Διαθέσιμα',m.avail]].map(x=>`<div class="row"><span>${x[0]}</span><b>${eur(x[1])}</b></div>`).join('')+`<div class="row"><span>${m.fut?'Μέρες ως το επόμενο έσοδο':'Μέρες ως το τέλος του μήνα'}, ${day(m.end)}</span><b>÷ ${m.days}</b></div>`;
   $('last').innerHTML=L.slice(0,6).map(x=>item(x,1)).join('')||'<p class="soft">Γράψε το πρώτο σου έξοδο στο πεδίο πιο πάνω.</p>';
-  const M=L.filter(([,e])=>e.d.startsWith(shown)),by={},ds={};let o=0,i=0;for(const x of M){const e=x[1];if(e.c>0)i+=e.c;else if(e.r!=='save'){o-=e.c;by[e.cat]=(by[e.cat]||0)-e.c}(ds[e.d]??=[]).push(x)}
+  const M=L.filter(([,e])=>e.d.startsWith(shown)),by={},ds={};let o=0,i=0;for(const x of M){const e=x[1];if(off(e));else if(e.c>0)i+=e.c;else{o-=e.c;by[e.cat]=(by[e.cat]||0)-e.c}(ds[e.d]??=[]).push(x)}
   $('mname').textContent=at(shown+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'});$('next').disabled=shown>=m.t.slice(0,7);count($('mout'),o);$('min').textContent='Έσοδα '+eur(i);
   const cur=m.t.slice(0,7),first=L.reduce((a,[,e])=>e.d.slice(0,7)<a?e.d.slice(0,7):a,shift(cur,-5)),hs=[];for(let x=first;x<=cur;x=shift(x,1))hs.push([x,spentIn(x)]);
   const top=Math.max(1,...hs.map(h=>h[1]));
@@ -267,20 +303,22 @@ function draw(){
   const since=S.backup||Math.min(S.bal.t,...[...E.keys()].filter(i=>i.startsWith('e_')).map(i=>parseInt(i.slice(2,10),36)||Infinity)),age7=Math.floor((Date.now()-since)/864e5);
   $('remind').hidden=!E.size||age7<7;$('rtext').textContent=(S.backup?`Το τελευταίο είναι πριν από ${age7} μέρες.`:'Δεν έχεις κρατήσει κανένα ακόμα.')+' Τα έξοδά σου υπάρχουν μόνο εδώ.';
   $('xback').textContent='Τα δεδομένα μένουν μόνο σε αυτή τη συσκευή. '+(S.backup?'Τελευταίο αντίγραφο: '+day(iso(new Date(S.backup)))+'.':'Δεν έχεις κρατήσει ακόμα αντίγραφο.');
-  for(const k of['in','out'])$(k+'s').innerHTML=S.rec.filter(r=>r.kind===k).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα</span></span><b>${eur(r.c)}</b></button>`).join('')||`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`;
+  for(const k of['in','out','sub'])$(k+'s').innerHTML=S.rec.filter(r=>k==='sub'?r.sub:r.kind===k&&!r.sub).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα${r.sub?', '+eur(r.c*12)+' τον χρόνο':''}</span></span><b>${eur(r.c)}</b></button>`).join('')||`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':k==='sub'?'Καμία συνδρομή ακόμα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`;
 }
 
 const fld=(id,l,v,x='')=>`<label>${l}<input id="${id}" value="${esc(v)}" autocomplete="off" ${x}></label>`,num='inputmode="decimal"',plain=c=>c==null?'':(Math.abs(c)/100).toFixed(2).replace('.',',').replace(/,00$/,'');
 function open(k,id,kind){
   sheet={k,id,kind};$('derr').textContent='';let h='',t='';
-  if(k==='entry'){const e=E.get(id);if(!e)return;t=e.c<0?'Έξοδο':'Έσοδο';h=fld('dn','Περιγραφή',e.n)+fld('da','Ποσό (€)',plain(e.c),num)+(e.c<0&&e.r!=='save'?`<label>Κατηγορία<select id="dc">${Object.keys(CATS).map(c=>`<option${c===e.cat?' selected':''}>${c}</option>`).join('')}</select></label>`:'')+fld('dd','Ημερομηνία',e.d,`type="date" max="${today()}"`)}
-  if(k==='rec'){const r=S.rec.find(r=>r.id===id);if(r)sheet.kind=r.kind;const i=sheet.kind==='in';t=i?'Σταθερό έσοδο':'Πάγιο έξοδο';h=fld('dn','Όνομα',r?.name,`placeholder="${i?'Μισθός':'Ενοίκιο'}"`)+fld('da','Ποσό τον μήνα (€)',plain(r?.c),num)+fld('dd','Μέρα του μήνα (1 έως 31)',r?.day,'inputmode="numeric"')}
+  if(k==='entry'){const e=E.get(id);if(!e)return;t=e.c<0?'Έξοδο':'Έσοδο';h=fld('dn','Περιγραφή',e.n)+fld('da','Ποσό (€)',plain(e.c),num)+(e.c<0&&!off(e)?`<label>Κατηγορία<select id="dc">${Object.keys(CATS).map(c=>`<option${c===e.cat?' selected':''}>${c}</option>`).join('')}</select></label>`:'')+fld('dd','Ημερομηνία',e.d,`type="date" max="${today()}"`)}
+  if(k==='rec'){const r=S.rec.find(r=>r.id===id);if(r)sheet.kind=r.sub?'sub':r.kind;const i=sheet.kind==='in',u=sheet.kind==='sub';t=i?'Σταθερό έσοδο':u?'Συνδρομή':'Πάγιο έξοδο';h=fld('dn','Όνομα',r?.name,`placeholder="${i?'Μισθός':u?'Netflix':'Ενοίκιο'}"`)+fld('da','Ποσό τον μήνα (€)',plain(r?.c),num)+fld('dd','Μέρα του μήνα (1 έως 31)',r?.day,'inputmode="numeric"')+(i?'':`<label>Είδος<select id="dc"><option value="">Πάγιο έξοδο</option><option value="1"${u?' selected':''}>Συνδρομή</option></select></label>`)}
   if(k==='bal'){t='Πόσα έχεις τώρα;';h=fld('da','Πραγματικό υπόλοιπο (€)','',num)}
   if(k==='goal'){t='Στόχος αποταμίευσης';h=fld('da','Βάζω στην άκρη κάθε μήνα (€)',plain(S.goal),num)+fld('dn','Έχω στην άκρη τώρα (€)',plain(model().saved),num)+'<p class="soft" style="margin-top:8px">Είναι μέρος του υπολοίπου σου, αλλά δεν μετρά στο ποσό της ημέρας.</p>'}
   const pot=(S?.pots||[]).find(x=>x.id===id);
   if(k==='pot'){t=pot?'Αλλαγή κουμπαρά':'Νέος κουμπαράς';h=fld('dn','Για τι μαζεύεις;',pot?.name,'placeholder="Διακοπές"')+fld('da','Στόχος (€)',plain(pot?.goal),num)}
   if(k==='move'){if(!pot)return;const m=model();t=pot.name+': '+eur(pot.c);h=`<label>Τι θέλεις να κάνεις;<select id="dc">${m.saved?`<option value="save">Βάζω από την άκρη (${eur(m.saved)})</option>`:''}<option value="in">Βάζω από το υπόλοιπο</option>${pot.c?'<option value="out">Παίρνω χρήματα πίσω</option><option value="buy">Το αγόρασα</option>':''}</select></label>`+fld('da','Ποσό (€)','',num)+(m.saved?'':'<p class="soft" style="margin-top:8px">Δεν έχεις τίποτα στην άκρη. Μπορείς να το ορίσεις στις Ρυθμίσεις, στην Αποταμίευση.</p>')}
   if(k==='paste'){t='Μεταφορά από το Claude';h='<p class="soft" style="margin-top:8px">Άνοιξε το Gconomy μέσα στο Claude, πήγαινε στις Ρυθμίσεις και πάτα «Αντιγραφή για το κινητό». Μετά επικόλλησε εδώ.</p><label>Δεδομένα<textarea id="dn" rows="4" autocomplete="off" spellcheck="false"></textarea></label>'+(S?'<label>Τι να γίνει;<select id="dc"><option value="add">Πρόσθεσε μόνο τις κινήσεις</option><option value="all">Αντικατάστησε όλα όσα έχω εδώ</option></select></label><p class="soft" style="margin-top:8px">Στην πρόσθεση, το υπόλοιπο και οι ρυθμίσεις σου εδώ δεν αλλάζουν.</p>':'')}
+  if(k==='debt'){t='Νέο χρωστούμενο';h=`<label>Τι έγινε;<select id="dc">${Object.entries(KIND).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></label>`+fld('dn','Με ποιον;','','placeholder="Νίκος"')+fld('da','Ποσό (€)','',num)}
+  if(k==='settle'){const x=(S.debts||[]).find(x=>x.id===id);if(!x)return;t=x.who+': '+eur(x.c);h=fld('da',owing(x)?'Πόσα έδωσες; (€)':'Πόσα σου έδωσε; (€)',plain(x.c),num)+'<p class="soft" style="margin-top:8px">Η διαγραφή σβήνει το χρωστούμενο χωρίς να αλλάξει το υπόλοιπο.</p>'}
   if(k==='limit'){t=id;h=fld('da','Όριο τον μήνα (€)',limit(id)?plain(limit(id)):'',num+' placeholder="80"')+'<p class="soft" style="margin-top:8px">Άφησέ το κενό για να μην έχει όριο.</p>'}
   $('dt').textContent=t;$('df').innerHTML=h;$('ddel').hidden=!id||k==='paste'||k==='move'||k==='limit';if(k==='move')$('dc').onchange=()=>{if($('dc').value==='buy'&&!$('da').value)$('da').value=plain(pot.c)};if(!$('dlg').open)$('dlg').showModal();
 }
@@ -289,17 +327,22 @@ $('fd').onsubmit=async ev=>{ev.preventDefault();const{k,id,kind}=sheet;
   if(k==='paste'){let o=null;try{o=check(JSON.parse($('dn').value.trim()))}catch{}if(!o)return bad('Αυτό δεν είναι δεδομένα του Gconomy. Πάτα ξανά «Αντιγραφή για το κινητό» και επικόλλησε όλο το κείμενο.');
     const old=S&&[S,E],only=S&&$('dc').value==='add';let st=o.st,es=o.es,n=es.size;if(only){st=S;es=new Map(E);n=0;const lim=Math.min(S.bal.t,S.goalT);for(const[i,e]of o.es)if(!es.has(i)){es.set(i,{...e,t:Math.min(e.t,lim)});n++}}
     if(await run(async()=>write(st,es),`Μπήκαν ${n} κινήσεις`,old&&(async()=>write(...old))))$('dlg').close();return}
-  const c=cents($('da').value.trim()||(k==='limit'?'0':''));if(c===null||(!c&&['entry','rec','pot','move'].includes(k)))return bad('Γράψε ένα ποσό, π.χ. 12,50');let ok;
+  const c=cents($('da').value.trim()||(k==='limit'?'0':''));if(c===null||(!c&&['entry','rec','pot','move','debt','settle'].includes(k)))return bad('Γράψε ένα ποσό, π.χ. 12,50');let ok;
   if(k==='entry'){const e=E.get(id);if(!e)return $('dlg').close();const n=$('dn').value.trim()||e.n,cat=$('dc')?.value??e.cat,d=$('dd').value||e.d;if(d>today())return bad('Η ημερομηνία δεν μπορεί να είναι μελλοντική.');
     ok=await run(()=>store.put(id,{...e,n,cat,d,c:e.c<0?-c:c,t:d!==e.d&&d<iso(new Date(S.bal.t))?stamp(d):e.t}),'Αποθηκεύτηκε');if(ok&&cat!==e.cat&&synced)saveS({learn:[[norm(n),cat],...(S.learn||[]).filter(x=>x[0]!==norm(n))].slice(0,300)},'Θα το θυμάμαι για την επόμενη φορά')}
-  if(k==='rec'){const name=$('dn').value.trim();if(!name)return bad('Γράψε ένα όνομα.');if(!okday($('dd').value))return bad('Η μέρα πρέπει να είναι από 1 έως 31.');const old=S.rec.find(r=>r.id===id),r={id:id||uid(),from:old?.from||today(),kind,name,c,day:+$('dd').value};
+  if(k==='rec'){const name=$('dn').value.trim();if(!name)return bad('Γράψε ένα όνομα.');if(!okday($('dd').value))return bad('Η μέρα πρέπει να είναι από 1 έως 31.');const old=S.rec.find(r=>r.id===id),r={id:id||uid(),from:old?.from||today(),kind:kind==='in'?'in':'out',name,c,day:+$('dd').value,...($('dc')?.value?{sub:true}:{})};
     ok=await saveS({rec:old?S.rec.map(x=>x.id===id?r:x):[...S.rec,r]},'Αποθηκεύτηκε')}
-  if(k==='bal')ok=await saveS({bal:{c,t:Date.now()}},'Το υπόλοιπο διορθώθηκε');
+  if(k==='bal')ok=await saveS({streak:seal(),bal:{c,t:Date.now()}},'Το υπόλοιπο διορθώθηκε');
+  if(k==='debt'){const who=$('dn').value.trim();if(!who)return bad('Γράψε με ποιον.');if(!synced)return bad('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');ok=await newDebt($('dc').value,who,c)}
+  if(k==='settle'){const x=(S.debts||[]).find(x=>x.id===id);if(!x)return $('dlg').close();if(c>x.c)return bad('Το χρωστούμενο είναι '+eur(x.c)+'.');if(!synced)return bad('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');
+    const eid='e_'+uid(),before=S.debts,o=owing(x);fresh={id:eid,t:Date.now()};
+    ok=await run(async()=>{await store.put(eid,{n:(o?'Έδωσα: ':'Πήρα πίσω: ')+x.who,c:o?-c:c,cat:x.kind==='owe'?'Άλλα':'Χρωστούμενα',r:x.kind==='owe'?'owed':x.kind==='cash'?'loan':'debt',d:today(),t:Date.now()});await store.put('settings',{...S,debts:c===x.c?before.filter(y=>y.id!==id):before.map(y=>y.id===id?{...y,c:y.c-c}:y)})},
+      c===x.c?'Ξεχρεώθηκε: '+x.who:'Μένουν '+eur(x.c-c),async()=>{await store.del(eid);await store.put('settings',{...S,debts:before})})}
   if(k==='limit')ok=await saveS({limits:[...(S.limits||[]).filter(x=>x[0]!==id),...(c?[[id,c]]:[])]},c?'Το όριο αποθηκεύτηκε':'Χωρίς όριο');
   const pots=S.pots||[],pot=pots.find(x=>x.id===id),swap=x=>pots.map(y=>y.id===id?x:y);
   if(k==='pot'){const name=$('dn').value.trim();if(!name)return bad('Γράψε για τι μαζεύεις.');ok=await saveS({pots:pot?swap({...pot,name,goal:c}):[...pots,{id:uid(),name,goal:c,c:0}]},'Αποθηκεύτηκε')}
   if(k==='move'){if(!pot)return $('dlg').close();const how=$('dc').value,m=model();
-    if(how==='in'){if(c>m.bal-m.saved-m.potted)return bad('Δεν έχεις τόσα ελεύθερα στο υπόλοιπο.');ok=await saveS({pots:swap({...pot,c:pot.c+c})},'Μπήκαν '+eur(c))}
+    if(how==='in'){if(c>m.bal-m.saved-m.potted-m.owed)return bad('Δεν έχεις τόσα ελεύθερα στο υπόλοιπο.');ok=await saveS({pots:swap({...pot,c:pot.c+c})},'Μπήκαν '+eur(c))}
     if(how==='save'){if(c>m.saved)return bad('Στην άκρη έχεις '+eur(m.saved)+'.');ok=await saveS({pots:swap({...pot,c:pot.c+c}),kept:S.kept-c},'Μπήκαν '+eur(c)+'. Στην άκρη έμειναν '+eur(m.saved-c))}
     if(how==='out'){if(c>pot.c)return bad('Ο κουμπαράς έχει '+eur(pot.c)+'.');ok=await saveS({pots:swap({...pot,c:pot.c-c})},'Γύρισαν '+eur(c)+' στο υπόλοιπο')}
     if(how==='buy'){if(!synced)return bad('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');const eid='e_'+uid(),old=S;fresh={id:eid,t:Date.now()};
@@ -308,12 +351,19 @@ $('fd').onsubmit=async ev=>{ev.preventDefault();const{k,id,kind}=sheet;
     if(v!==m.saved&&v>m.bal-m.potted)return bad('Το ελεύθερο υπόλοιπό σου είναι '+eur(m.bal-m.potted)+'. Αν έχεις κι άλλα χρήματα, διόρθωσε πρώτα το υπόλοιπο.');
     ok=await saveS({kept:v!==m.saved?v-c:m.saved-S.goal,goal:c,goalT:Date.now()},'Αποθηκεύτηκε')}
   if(ok)$('dlg').close()};
-$('ddel').onclick=async()=>{const{k,id}=sheet;if(k==='entry'){const e={...E.get(id)};await run(()=>store.del(id),'Διαγράφηκε',()=>store.put(id,e))}else if(k==='pot'){const x=S.pots.find(x=>x.id===id);if(synced)await run(()=>store.put('settings',{...S,pots:S.pots.filter(x=>x.id!==id)}),'Ο κουμπαράς σβήστηκε. Τα χρήματα γύρισαν στο υπόλοιπο.',()=>store.put('settings',{...S,pots:[...(S.pots||[]),x]}))}else{const rec=S.rec;if(synced)await run(()=>store.put('settings',{...S,rec:rec.filter(r=>r.id!==id)}),'Διαγράφηκε',()=>store.put('settings',{...S,rec}))}$('dlg').close()};
+$('ddel').onclick=async()=>{const{k,id}=sheet;if(k==='entry'){const e={...E.get(id)};await run(()=>store.del(id),'Διαγράφηκε',()=>store.put(id,e))}else if(k==='settle'){const b=S.debts;if(synced)await run(()=>store.put('settings',{...S,debts:b.filter(x=>x.id!==id)}),'Το χρωστούμενο σβήστηκε',()=>store.put('settings',{...S,debts:b}))}else if(k==='pot'){const x=S.pots.find(x=>x.id===id);if(synced)await run(()=>store.put('settings',{...S,pots:S.pots.filter(x=>x.id!==id)}),'Ο κουμπαράς σβήστηκε. Τα χρήματα γύρισαν στο υπόλοιπο.',()=>store.put('settings',{...S,pots:[...(S.pots||[]),x]}))}else{const rec=S.rec;if(synced)await run(()=>store.put('settings',{...S,rec:rec.filter(r=>r.id!==id)}),'Διαγράφηκε',()=>store.put('settings',{...S,rec}))}$('dlg').close()};
 $('dx').onclick=()=>$('dlg').close();
 $('toast').lastElementChild.onclick=()=>{const u=undo;$('toast').hidden=true;if(u)run(u)};
 const add=async(p,cat,d=today())=>{const id='e_'+uid(),l=cat&&d.slice(0,7)===today().slice(0,7)&&limit(cat),left=l?l-spentCat(cat,today().slice(0,7))+p.c:0,t=stamp(d),old=t<=S.bal.t;fresh={id,t:Date.now()};
   return run(()=>store.put(id,{n:p.n,c:p.c,cat,d,t}),`${p.n} ${eur(p.c)}${cat?' · '+cat:''}${d===today()?'':' · '+day(d)}${old?'. Το υπόλοιπο δεν άλλαξε, γιατί το όρισες αργότερα':''}${l?left<0?', πάνω από το όριο κατά '+eur(-left):', μένουν '+eur(left):''}`,()=>store.del(id))};
-$('fq').onsubmit=async ev=>{ev.preventDefault();const w=when($('q').value);if(!w.d)return toast('Η ημερομηνία δεν είναι σωστή ή είναι μελλοντική.');const p=parse(w.s);if(!p)return toast('Γράψε και ένα ποσό, π.χ. καφές 3,50');if(await add(p,p.c<0?guess(p.n):'',w.d))$('q').value=''};
+$('fq').onsubmit=async ev=>{ev.preventDefault();const w=when($('q').value);if(!w.d)return toast('Η ημερομηνία δεν είναι σωστή ή είναι μελλοντική.');const b=asDebt(w.s);if(b){if(!b.c||!b.who)return toast('Γράψε όνομα και ποσό, π.χ. δάνεισα Νίκο 20');if(!synced)return toast('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');if(await newDebt(b.kind,b.who,b.c,w.d))$('q').value='';return}
+  const p=parse(w.s);if(!p)return toast('Γράψε και ένα ποσό, π.χ. καφές 3,50');$('afford').innerHTML='';if(await add(p,p.c<0?guess(p.n):'',w.d))$('q').value=''};
+/* Πρόβλεψη πριν από μια αγορά */
+let wish=null;
+$('can').onclick=()=>{const p=parse($('q').value);if(!p||p.c>0)return toast('Γράψε τι θέλεις να πάρεις, π.χ. παπούτσια 60');wish={n:p.n,c:p.c,cat:guess(p.n)};const m=model(),c=-p.c,rest=m.avail-m.spent-c,today1=m.left-c,next=m.days>1?Math.floor(rest/(m.days-1)):null,l=limit(wish.cat),over=l?spentCat(wish.cat,m.t.slice(0,7))+c-l:0;
+  const head=rest<0?'Δεν φτάνουν':today1>=0?'Ναι, χωράει σήμερα':'Φτάνουν, αλλά θα στριμωχτείς';
+  const text=rest<0?`Σου λείπουν ${eur(-rest)} ως ${day(m.end)}, αν πληρωθούν τα πάγια και δεν πειράξεις όσα έχεις ξεχωρίσει.`:today1>=0?`Θα σου μείνουν ${eur(today1)} για σήμερα.`:next===null?`Θα σου μείνουν ${eur(rest)} ως ${day(m.end)}.`:`Από αύριο θα έχεις ${eur(next)} την ημέρα αντί για ${eur(Math.max(0,m.morrow))}, ως ${day(m.end)}.`;
+  $('afford').innerHTML=`<div class="box"><b>${head}</b><p>${esc(p.n)}, ${eur(c)}. ${text}</p>${over>0?`<p style="color:var(--hot);font-weight:600">Θα περάσεις το όριο στην κατηγορία ${esc(wish.cat)} κατά ${eur(over)}.</p>`:''}<div class="acts"><button data-wish="buy">Το πήρα</button><button data-wish="pot">Μαζεύω γι' αυτό</button><button data-wish="">Κλείσιμο</button></div></div>`};
 $('fsetup').onsubmit=ev=>{ev.preventDefault();const b=cents($('sbal').value),a=cents($('samt').value||'0'),g=cents($('sgoal').value||'0'),t=Date.now();
   if(b===null||a===null||g===null)return $('serr').textContent='Γράψε τα ποσά με αριθμούς, π.χ. 400 ή 12,50';if(a&&!okday($('sday').value))return $('serr').textContent='Γράψε ποια μέρα του μήνα μπαίνει το έσοδο (1 έως 31).';
   run(()=>store.put('settings',{bal:{c:b,t},goal:g,goalT:t,kept:0,learn:[],rec:a?[{id:uid(),kind:'in',name:$('sname').value.trim()||'Μισθός',c:a,day:+$('sday').value,from:today()}]:[]}))};
@@ -321,20 +371,26 @@ $('moved').onclick=()=>{if(!synced)return;const v=model().saved,old=S,id='e_'+ui
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);const step=n=>{shown=shift(shown,n);draw();play($('pace'));play($('cats'));play($('mlist'));document.querySelector('.col[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){if(d.tab==='month')shown=today().slice(0,7);tab=d.tab;$('big')._now=$('mout')._now=0;$('big')._to=$('mout')._to=null;draw();scrollTo(0,0);play($(tab));$('hist').scrollLeft=1e6}
+  if(d.wish!==undefined&&wish){const x=wish;$('afford').innerHTML='';wish=null;if(d.wish==='buy')add(x,x.cat).then(ok=>{if(ok)$('q').value=''});if(d.wish==='pot'){$('q').value='';open('pot');$('dn').value=x.n;$('da').value=plain(x.c)}}
+  if(d.left!==undefined&&left0>0){const x=left0,old=S,to=d.left,pt=(S.pots||[]).find(y=>y.id===to);
+    if(synced)run(()=>store.put('settings',{...old,asked:today(),...(pt?{pots:old.pots.map(y=>y.id===to?{...y,c:y.c+x}:y)}:to==='aside'?{kept:old.kept+x}:{})}),pt?`Μπήκαν ${eur(x)}: ${pt.name}`:to==='aside'?`Μπήκαν ${eur(x)} στην άκρη`:'Μοιράστηκαν στις επόμενες μέρες',()=>store.put('settings',old))}
   if(d.q){const q=quick[d.q];if(q)add(q,q.cat)}
   if(d.day){pick=pick===d.day?'':d.day;const x=d.day;draw();document.querySelector(`#cal [data-day="${x}"]`)?.focus({preventScroll:true});if(pick)$('mlist').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
   if(d.m){shown=d.m;draw();play($('pace'));play($('cats'));play($('mlist'));document.querySelector(`[data-m="${d.m}"]`)?.focus({preventScroll:true})}if(d.sheet)open(d.sheet,d.id,d.kind);
   const id=d.ok||d.skip;if(id){const o=S.rec.flatMap(occ).find(o=>o.id===id);if(!o)return;const r=o.r;b.disabled=true;fresh={id,t:Date.now()};
-    run(()=>store.put(id,{n:r.name,c:d.skip?0:r.kind==='in'?r.c:-r.c,cat:r.kind==='in'?'':guess(r.name)==='Άλλα'?'Σπίτι και λογαριασμοί':guess(r.name),r:r.id,p:o.p,d:today(),t:Date.now()}),d.skip?'Παραλείφθηκε για αυτόν τον μήνα':r.name+(r.kind==='in'?': μπήκε':': πληρώθηκε'),()=>store.del(id)).then(()=>b.disabled=false)}});
+    run(async()=>{if(r.kind==='in'&&synced)await store.put('settings',{...S,streak:seal()});await store.put(id,{n:r.name,c:d.skip?0:r.kind==='in'?r.c:-r.c,cat:r.kind==='in'?'':guess(r.name)==='Άλλα'?r.sub?'Διασκέδαση':'Σπίτι και λογαριασμοί':guess(r.name),r:r.id,p:o.p,d:today(),t:Date.now()})},d.skip?'Παραλείφθηκε για αυτόν τον μήνα':r.name+(r.kind==='in'?': μπήκε':': πληρώθηκε'),()=>store.del(id)).then(()=>b.disabled=false)}});
 addEventListener('resize',()=>{if(S&&tab==='month')drawPace(daily(shown),today())});
-let seen=today();const tick=()=>{if(S&&seen!==today()){seen=today();draw()}};setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
+let seen=today();const tick=()=>{if(S&&seen!==today()){seen=today();draw();settle()}};setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
 
 /* Ελέγχει και ξαναχτίζει τα δεδομένα ενός αντιγράφου, null αν δεν είναι σωστά */
 const check=o=>{try{
   const int=x=>{if(!Number.isSafeInteger(x))throw 0;return x},str=x=>{if(typeof x!=='string')throw 0;return x.slice(0,200)},key=x=>{if(!/^[\w-]{1,80}$/.test(x))throw 0;return x},date=x=>{if(!/^20\d\d-\d\d-\d\d$/.test(x)||iso(at(x))!==x)throw 0;return x};
   const s=o.settings,st={bal:{c:int(s.bal.c),t:int(s.bal.t)},goal:int(s.goal),goalT:int(s.goalT),kept:int(s.kept),learn:(s.learn||[]).map(x=>[str(x[0]),str(x[1])]),
-    rec:s.rec.map(r=>{if(!['in','out'].includes(r.kind)||r.day<1||r.day>31)throw 0;return{id:key(r.id),kind:r.kind,name:str(r.name),c:int(r.c),day:int(r.day),from:date(r.from)}})};
+    rec:s.rec.map(r=>{if(!['in','out'].includes(r.kind)||r.day<1||r.day>31)throw 0;return{id:key(r.id),kind:r.kind,name:str(r.name),c:int(r.c),day:int(r.day),from:date(r.from),...(r.sub?{sub:true}:{})}})};
   if(s.backup)st.backup=int(s.backup);
+  if(s.asked)st.asked=date(s.asked);
+  if(s.streak)st.streak={n:int(s.streak.n),ice:int(s.streak.ice),d:date(s.streak.d)};
+  if(s.debts)st.debts=s.debts.map(x=>{if(!KIND[x.kind]||x.c<1)throw 0;return{id:key(x.id),who:str(x.who),c:int(x.c),kind:x.kind,d:date(x.d)}});
   if(s.limits)st.limits=s.limits.map(x=>[str(x[0]),int(x[1])]);
   if(s.pots)st.pots=s.pots.map(x=>{if(x.goal<1||x.c<0)throw 0;return{id:key(x.id),name:str(x.name),goal:int(x.goal),c:int(x.c)}});
   return{st,es:new Map(o.entries.map(([i,e])=>{const x={n:str(e.n),c:int(e.c),cat:str(e.cat),d:date(e.d),t:int(e.t)};if(e.r)x.r=key(e.r);if(e.p)x.p=key(e.p);return[key(i),x]}))}}catch{return null}};
@@ -353,7 +409,7 @@ const installed=matchMedia('(display-mode: standalone)').matches||navigator.stan
 const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch{$('note').textContent='Ο browser δεν επιτρέπει αποθήκευση. Δοκίμασε χωρίς ιδιωτική περιήγηση.';return}
   if(raw){let o=null;try{o=check(JSON.parse(raw))}catch{}if(!o){$('note').textContent='Τα αποθηκευμένα δεδομένα δεν διαβάζονται. Δεν τα πείραξα.';return}S=o.st;E=o.es}
   synced=true;$('note').hidden=installed;$('note').textContent='Βάλε πρώτα την εφαρμογή στην αρχική οθόνη: Κοινή χρήση και μετά Προσθήκη στην οθόνη Αφετηρίας. Ό,τι γράψεις εδώ στον browser μπορεί να μη φαίνεται εκεί.';draw()};
-load();addEventListener('storage',e=>{if(e.key===KEY)load()});
+load();settle();addEventListener('storage',e=>{if(e.key===KEY)load()});
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
