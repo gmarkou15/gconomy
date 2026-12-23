@@ -78,7 +78,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 <p class="soft" style="margin-top:6px">Για έσοδο: +50 δώρο. Για άλλη μέρα: χθες σουβλάκι 4</p>
 <div id="due"></div>
 <details style="margin-top:14px"><summary>Πώς βγαίνει το ποσό</summary><div id="calc"></div></details>
-<div class="head"><h2>Κουμπαράδες</h2><button data-sheet="pot">Νέος</button></div><div id="pots" style="margin-top:8px"></div>
+<div class="head"><h2>Κουμπαράδες</h2><button data-sheet="pot">Νέος</button></div><p id="aside"></p><div id="pots" style="margin-top:8px"></div>
 <h2>Τελευταία</h2><div id="last"></div>
 </section>
 
@@ -238,7 +238,8 @@ function draw(){
   $('mlist').innerHTML=(pick?`<div class="head"><h2>Μόνο ${day(pick)}</h2><button data-day="${pick}">Όλες οι μέρες</button></div>`:'')+(Object.entries(ds).filter(([d])=>!pick||d===pick).map(([d,x])=>`${pick?'':`<h2>${day(d)}</h2>`}${x.map(y=>item(y)).join('')}`).join('')||`<p class="soft" style="margin-top:20px">Καμία κίνηση ${pick?'αυτή τη μέρα':'αυτόν τον μήνα'}.</p>`);
   quick=often();$('quick').innerHTML=quick.map((q,i)=>`<button data-q="${i}">${icon(q.cat)}${esc(q.n)} ${eur(-q.c).replace(' €','')}</button>`).join('');
   $('warn').innerHTML=(S.limits||[]).map(([c,l])=>[c,l,spentCat(c,cur)]).filter(x=>x[2]>=x[1]*.8).map(([c,l,v])=>`<p>${esc(c)}: ${v>l?'ξεπέρασες το όριο κατά '+eur(v-l):v===l?'έφτασες το όριο':'μένουν '+eur(l-v)+' ως το όριο του μήνα'}</p>`).join('');
-  $('pots').innerHTML=(S.pots||[]).map(x=>`<div class="row"><button data-sheet="move" data-id="${esc(x.id)}" style="flex:1;display:flex;align-items:center;gap:10px;border:0;padding:0;text-align:left">${icon('Αποταμίευση')}<span style="flex:1"><span>${esc(x.name)}</span><span class="track"><i style="width:${Math.min(100,x.c/x.goal*100)}%;background:${x.c>=x.goal?'#2a7a4b':'var(--hot)'}"></i></span><span class="soft">${x.c>=x.goal?'Έτοιμος! ':''}${eur(x.c)} από ${eur(x.goal)}</span></span></button><button data-sheet="pot" data-id="${esc(x.id)}">Αλλαγή</button></div>`).join('')||'<p class="soft">Μάζεψε για κάτι που θέλεις, π.χ. Διακοπές 300 €. Ό,τι βάζεις εδώ δεν μετρά στο ποσό της ημέρας.</p>';
+  $('aside').innerHTML=`Στην άκρη έχεις <b style="font-weight:600">${eur(m.saved)}</b>`;$('aside').hidden=!(S.pots||[]).length&&!m.saved;
+  $('pots').innerHTML=(S.pots||[]).map(x=>`<div class="row" style="flex-wrap:wrap"><button data-sheet="move" data-id="${esc(x.id)}" style="flex:1 1 100%;display:flex;align-items:center;gap:10px;border:0;padding:0;text-align:left">${icon('Αποταμίευση')}<span style="flex:1"><span>${esc(x.name)}</span><span class="track"><i style="width:${Math.min(100,x.c/x.goal*100)}%;background:${x.c>=x.goal?'#2a7a4b':'var(--hot)'}"></i></span><span class="soft">${x.c>=x.goal?'Έτοιμος! ':''}${eur(x.c)} από ${eur(x.goal)}</span></span></button><button class="main" data-sheet="move" data-id="${esc(x.id)}" style="flex:1">Βάλε χρήματα</button><button data-sheet="pot" data-id="${esc(x.id)}">Αλλαγή</button></div>`).join('')||'<p class="soft">Μάζεψε για κάτι που θέλεις, π.χ. Διακοπές 300 €. Ό,τι βάζεις εδώ δεν μετρά στο ποσό της ημέρας.</p>';
   $('lims').innerHTML=Object.keys(CATS).map(c=>`<button class="row" data-sheet="limit" data-id="${esc(c)}">${icon(c)}<span>${esc(c)}</span><b style="font-weight:500">${limit(c)?eur(limit(c))+' τον μήνα':'Χωρίς όριο'}</b></button>`).join('');
   $('xbal').textContent=eur(m.bal);$('xgoal').textContent=eur(S.goal)+' τον μήνα';$('xsaved').textContent='Στην άκρη τώρα: '+eur(m.saved);$('moved').hidden=!m.saved;
   for(const k of['in','out'])$(k+'s').innerHTML=S.rec.filter(r=>r.kind===k).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα</span></span><b>${eur(r.c)}</b></button>`).join('')||`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`;
@@ -250,10 +251,10 @@ function open(k,id,kind){
   if(k==='entry'){const e=E.get(id);if(!e)return;t=e.c<0?'Έξοδο':'Έσοδο';h=fld('dn','Περιγραφή',e.n)+fld('da','Ποσό (€)',plain(e.c),num)+(e.c<0&&e.r!=='save'?`<label>Κατηγορία<select id="dc">${Object.keys(CATS).map(c=>`<option${c===e.cat?' selected':''}>${c}</option>`).join('')}</select></label>`:'')+fld('dd','Ημερομηνία',e.d,`type="date" max="${today()}"`)}
   if(k==='rec'){const r=S.rec.find(r=>r.id===id);if(r)sheet.kind=r.kind;const i=sheet.kind==='in';t=i?'Σταθερό έσοδο':'Πάγιο έξοδο';h=fld('dn','Όνομα',r?.name,`placeholder="${i?'Μισθός':'Ενοίκιο'}"`)+fld('da','Ποσό τον μήνα (€)',plain(r?.c),num)+fld('dd','Μέρα του μήνα (1 έως 31)',r?.day,'inputmode="numeric"')}
   if(k==='bal'){t='Πόσα έχεις τώρα;';h=fld('da','Πραγματικό υπόλοιπο (€)','',num)}
-  if(k==='goal'){t='Στόχος αποταμίευσης';h=fld('da','Ποσό τον μήνα (€)',plain(S.goal),num)}
+  if(k==='goal'){t='Στόχος αποταμίευσης';h=fld('da','Βάζω στην άκρη κάθε μήνα (€)',plain(S.goal),num)+fld('dn','Έχω στην άκρη τώρα (€)',plain(model().saved),num)+'<p class="soft" style="margin-top:8px">Είναι μέρος του υπολοίπου σου, αλλά δεν μετρά στο ποσό της ημέρας.</p>'}
   const pot=(S?.pots||[]).find(x=>x.id===id);
   if(k==='pot'){t=pot?'Αλλαγή κουμπαρά':'Νέος κουμπαράς';h=fld('dn','Για τι μαζεύεις;',pot?.name,'placeholder="Διακοπές"')+fld('da','Στόχος (€)',plain(pot?.goal),num)}
-  if(k==='move'){if(!pot)return;const m=model();t=pot.name+': '+eur(pot.c);h=`<label>Τι θέλεις να κάνεις;<select id="dc"><option value="in">Βάζω χρήματα από το υπόλοιπο</option>${m.saved?`<option value="save">Βάζω από την αποταμίευση (${eur(m.saved)})</option>`:''}${pot.c?'<option value="out">Παίρνω χρήματα πίσω</option><option value="buy">Το αγόρασα</option>':''}</select></label>`+fld('da','Ποσό (€)','',num)}
+  if(k==='move'){if(!pot)return;const m=model();t=pot.name+': '+eur(pot.c);h=`<label>Τι θέλεις να κάνεις;<select id="dc">${m.saved?`<option value="save">Βάζω από την άκρη (${eur(m.saved)})</option>`:''}<option value="in">Βάζω από το υπόλοιπο</option>${pot.c?'<option value="out">Παίρνω χρήματα πίσω</option><option value="buy">Το αγόρασα</option>':''}</select></label>`+fld('da','Ποσό (€)','',num)+(m.saved?'':'<p class="soft" style="margin-top:8px">Δεν έχεις τίποτα στην άκρη. Μπορείς να το ορίσεις στις Ρυθμίσεις, στην Αποταμίευση.</p>')}
   if(k==='limit'){t=id;h=fld('da','Όριο τον μήνα (€)',limit(id)?plain(limit(id)):'',num+' placeholder="80"')+'<p class="soft" style="margin-top:8px">Άφησέ το κενό για να μην έχει όριο.</p>'}
   $('dt').textContent=t;$('df').innerHTML=h;$('ddel').hidden=!id||k==='move'||k==='limit';if(k==='move')$('dc').onchange=()=>{if($('dc').value==='buy'&&!$('da').value)$('da').value=plain(pot.c)};if(!$('dlg').open)$('dlg').showModal();
 }
@@ -269,11 +270,13 @@ $('fd').onsubmit=async ev=>{ev.preventDefault();const{k,id,kind}=sheet,c=cents($
   if(k==='pot'){const name=$('dn').value.trim();if(!name)return bad('Γράψε για τι μαζεύεις.');ok=await saveS({pots:pot?swap({...pot,name,goal:c}):[...pots,{id:uid(),name,goal:c,c:0}]},'Αποθηκεύτηκε')}
   if(k==='move'){if(!pot)return $('dlg').close();const how=$('dc').value,m=model();
     if(how==='in'){if(c>m.bal-m.saved-m.potted)return bad('Δεν έχεις τόσα ελεύθερα στο υπόλοιπο.');ok=await saveS({pots:swap({...pot,c:pot.c+c})},'Μπήκαν '+eur(c))}
-    if(how==='save'){if(c>m.saved)return bad('Στην αποταμίευση έχεις '+eur(m.saved)+'.');ok=await saveS({pots:swap({...pot,c:pot.c+c}),kept:S.kept-c},'Μπήκαν '+eur(c)+' από την αποταμίευση')}
+    if(how==='save'){if(c>m.saved)return bad('Στην άκρη έχεις '+eur(m.saved)+'.');ok=await saveS({pots:swap({...pot,c:pot.c+c}),kept:S.kept-c},'Μπήκαν '+eur(c)+'. Στην άκρη έμειναν '+eur(m.saved-c))}
     if(how==='out'){if(c>pot.c)return bad('Ο κουμπαράς έχει '+eur(pot.c)+'.');ok=await saveS({pots:swap({...pot,c:pot.c-c})},'Γύρισαν '+eur(c)+' στο υπόλοιπο')}
     if(how==='buy'){if(!synced)return bad('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');const eid='e_'+uid(),old=S;fresh={id:eid,t:Date.now()};
       ok=await run(async()=>{await store.put(eid,{n:pot.name,c:-c,cat:guess(pot.name),r:'pot',d:today(),t:Date.now()});await store.put('settings',{...old,pots:pots.filter(x=>x.id!==id)})},'Το πήρες! '+pot.name,async()=>{await store.del(eid);await store.put('settings',{...S,pots:[...(S.pots||[]),pot]})})}}
-  if(k==='goal')ok=await saveS({kept:model().saved-S.goal,goal:c,goalT:Date.now()},'Αποθηκεύτηκε');
+  if(k==='goal'){const m=model(),v=cents($('dn').value.trim()||'0');if(v===null)return bad('Γράψε ένα ποσό, π.χ. 50');
+    if(v!==m.saved&&v>m.bal-m.potted)return bad('Το ελεύθερο υπόλοιπό σου είναι '+eur(m.bal-m.potted)+'. Αν έχεις κι άλλα χρήματα, διόρθωσε πρώτα το υπόλοιπο.');
+    ok=await saveS({kept:v!==m.saved?v-c:m.saved-S.goal,goal:c,goalT:Date.now()},'Αποθηκεύτηκε')}
   if(ok)$('dlg').close()};
 $('ddel').onclick=async()=>{const{k,id}=sheet;if(k==='entry'){const e={...E.get(id)};await run(()=>store.del(id),'Διαγράφηκε',()=>store.put(id,e))}else if(k==='pot'){const x=S.pots.find(x=>x.id===id);if(synced)await run(()=>store.put('settings',{...S,pots:S.pots.filter(x=>x.id!==id)}),'Ο κουμπαράς σβήστηκε. Τα χρήματα γύρισαν στο υπόλοιπο.',()=>store.put('settings',{...S,pots:[...(S.pots||[]),x]}))}else{const rec=S.rec;if(synced)await run(()=>store.put('settings',{...S,rec:rec.filter(r=>r.id!==id)}),'Διαγράφηκε',()=>store.put('settings',{...S,rec}))}$('dlg').close()};
 $('copy').onclick=async()=>{if(!synced)return toast('Μισό λεπτό, φορτώνουν ακόμα τα δεδομένα.');const x=JSON.stringify({app:'gconomy',v:1,settings:S,entries:[...E]});
