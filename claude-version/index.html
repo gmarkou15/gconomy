@@ -146,7 +146,7 @@ body:not(.home):has(#note[hidden]) header{border-radius:0 0 22px 22px}
 
 <section id="set" hidden>
 <h1 style="font-size:28px">Ρυθμίσεις</h1>
-<h2>Υπόλοιπο</h2><div class="card"><div class="row"><span><span id="xbal" style="font-size:24px"></span><span class="soft" id="xhow"></span></span><button data-sheet="bal" id="xfix">Διόρθωση</button><button data-go="accts" id="xacc">Λογαριασμοί</button></div></div>
+<h2>Υπόλοιπο</h2><div class="card"><div class="row"><span><span id="xbal" style="font-size:24px"></span><span class="soft" id="xhow"></span></span><button data-sheet="bal" id="xfix">Διόρθωση</button><button data-go="accts" id="xacc">Λογαριασμοί</button></div><div id="xaccs"></div></div>
 <h2>Αποταμίευση</h2><div class="card"><div class="row"><span><span id="xgoal"></span><span class="soft" id="xsaved"></span></span><button data-sheet="goal">Αλλαγή</button></div></div>
 <button id="moved" style="width:100%;margin-top:10px">Τα έβγαλα από τους λογαριασμούς που μετράω εδώ</button>
 <h2>Σταθερά έσοδα</h2><div class="card" id="ins"></div><button data-sheet="rec" data-kind="in" style="margin-top:10px">Προσθήκη εσόδου</button>
@@ -337,7 +337,7 @@ function draw(){
   $('acc').hidden=!multi();$('acc').innerHTML=multi()?as.map(x=>`<button data-acc="${esc(x.id)}" aria-pressed="${x.id===curA()}"><b>${esc(x.name)}</b><span class="soft${accBal(x)<0?' neg':''}">${eur(accBal(x))}</span></button>`).join(''):'';
   $('s-accts').textContent=as.length?as.length+(as.length===1?' λογαριασμός':' λογαριασμοί'):'Πειραιώς, Revolut';$('xbtn').hidden=!multi();
   $('atext').textContent=as.length?'Σύνολο '+eur(m.bal)+'. Πάτα έναν για να τον αλλάξεις.':'Χώρισε το υπόλοιπό σου σε λογαριασμούς και διάλεγε από ποιον πληρώνεις. Το ποσό της ημέρας βγαίνει από το σύνολο.';
-  $('alist').innerHTML=as.map(x=>`<button class="row" data-sheet="acct" data-id="${esc(x.id)}"><i class="ic" style="background:#1c8178"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/> <path d="M14 18v-7"/> <path d="M18 18v-7"/> <path d="M3 22h18"/> <path d="M6 18v-7"/></svg></i><span>${esc(x.name)}</span><b>${eur(accBal(x))}</b></button>`).join('');$('xgoal').textContent=eur(S.goal)+' τον μήνα';$('xsaved').textContent='Στην άκρη τώρα: '+eur(m.saved);$('moved').hidden=!m.saved;
+  $('xaccs').innerHTML=$('alist').innerHTML=as.map(x=>`<button class="row" data-sheet="acct" data-id="${esc(x.id)}"><i class="ic" style="background:#1c8178"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/> <path d="M14 18v-7"/> <path d="M18 18v-7"/> <path d="M3 22h18"/> <path d="M6 18v-7"/></svg></i><span>${esc(x.name)}</span><b>${eur(accBal(x))}</b></button>`).join('');$('xgoal').textContent=eur(S.goal)+' τον μήνα';$('xsaved').textContent='Στην άκρη τώρα: '+eur(m.saved);$('moved').hidden=!m.saved;
   for(const k of['in','out','sub'])$(k+'s').innerHTML=S.rec.filter(r=>k==='sub'?r.sub:r.kind===k&&!r.sub).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα${r.sub?', '+eur(r.c*12)+' τον χρόνο':''}</span></span><b>${eur(r.c)}</b></button>`).join('')||`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':k==='sub'?'Καμία συνδρομή ακόμα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`;
 }
 
