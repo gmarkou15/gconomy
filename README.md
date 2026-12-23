@@ -24,3 +24,4 @@
 - `sw.js`: λειτουργία χωρίς internet
 - `manifest.webmanifest`, `icons/`: όνομα και εικονίδιο
 - `fonts/`: Commissioner (δες `fonts/LICENSE`)
+- `claude-version/`: η πρώτη έκδοση, που τρέχει ως σελίδα μέσα στο Claude, και το εξώφυλλο (`thumb.png`)
