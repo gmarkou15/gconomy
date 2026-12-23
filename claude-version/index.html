@@ -10,7 +10,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-main{max-width:720px;margin:auto;padding:20px 18px 110px}
+main{max-width:720px;margin:auto;padding:20px 18px 48px}
 h1,h2,p{margin:0}h1{font-size:20px;font-weight:500}h2{font-size:18px;font-weight:600;margin:32px 0 8px}
 .soft{color:var(--soft);font-size:14px}
 button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:8px}
@@ -31,12 +31,17 @@ button{transition:transform .12s}button:not(.row):active{transform:scale(.96)}
 .brand{--ink:#fbf3f3;--soft:#e3c3c6;background:#7a1420;color:#fbf3f3}
 header{padding:14px 18px 10px}header>div{max-width:684px;margin:auto}
 .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-.02em}.logo svg{width:34px;height:34px;color:#c3d6db}
+header{position:sticky;top:0;z-index:5}header>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+nav{display:flex;margin-left:auto}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;min-height:44px;padding:0 16px}nav button[aria-current=page]{border-color:#c3d6db;font-weight:600}
+@media(max-width:560px){nav{width:100%;margin-top:4px}nav button{flex:1;padding:0 4px}}
+#note{max-width:684px;margin:auto}#notebar{padding:0 18px}.intro:not(.start){background:#7a1420}.intro header{position:static}.intro header>div{display:block;width:100%}.intro #notebar{padding-bottom:24px}
 #tag{display:none}
-.intro header{min-height:100vh;display:grid;align-content:center}.intro.start header{min-height:0;padding-block:36px 30px}
+.intro header{min-height:80vh;display:grid;align-content:center}.intro.start header{min-height:0;padding-block:36px 30px}
 .intro .logo{flex-direction:column;align-items:flex-start;gap:8px;font-size:clamp(48px,15vw,84px);line-height:1}.intro .logo svg{width:132px;height:132px;margin-left:-20px}.intro.start .logo svg{width:92px;height:92px;margin-left:-14px}
 .intro #tag{display:block;font-size:18px;margin:12px 0 18px}
 </style></head><body class="intro"><header class="brand"><div><div class="logo"><svg viewBox="0 0 72 72" aria-hidden="true"><path pathLength="1" d="M57 19H25A10 10 0 0 0 15 29V45A10 10 0 0 0 25 55H53V38" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="37" cy="37" r="7" fill="#fbf3f3"/></svg>Gconomy</div><p id="tag">Εξοικονομώ, μέρα με τη μέρα</p>
-<p id="note" class="soft" role="status">Φορτώνω τα δεδομένα σου…</p></div></header><main>
+<nav id="nav" hidden><button data-tab="home">Σήμερα</button><button data-tab="month">Μήνας</button><button data-tab="set">Ρυθμίσεις</button></nav></div></header>
+<div id="notebar" class="brand"><p id="note" class="soft" role="status">Φορτώνω τα δεδομένα σου…</p></div><main>
 
 <section id="setup" hidden>
 <h1 style="font-size:34px;line-height:1.1;margin:12px 0 8px">Από πόσα χρήματα ξεκινάς;</h1>
@@ -53,13 +58,13 @@ header{padding:14px 18px 10px}header>div{max-width:684px;margin:auto}
 
 <section id="home" hidden>
 <style>
-#big{font-size:clamp(60px,20vw,112px);line-height:1;font-weight:500;letter-spacing:-.04em;margin:6px 0 20px;white-space:nowrap}
-#scale{position:relative;height:58px;border-top:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 5%) 0 0/100% 12px no-repeat}
-#pin{position:absolute;top:-12px;width:4px;height:42px;margin-left:-2px;background:#c3d6db;transition:left .35s}
+#lead{font-size:16px}#sub{font-size:15px}#big{font-size:clamp(42px,11vw,54px);line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:4px 0 16px;white-space:nowrap}
+#scale{position:relative;height:48px;border-top:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 5%) 0 0/100% 12px no-repeat}
+#pin{position:absolute;top:-12px;width:4px;height:34px;margin-left:-2px;background:#c3d6db;transition:left .35s}
 #scale span{position:absolute;bottom:0;font-size:14px;color:var(--soft)}
 #fq{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:22px}#q{min-height:54px;font-size:18px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
-#hero{margin-top:-20px;padding:18px 0 24px;box-shadow:0 0 0 100vmax #7a1420;clip-path:inset(0 -100vmax)}
+#hero{margin-top:-20px;padding:14px 0 18px;box-shadow:0 0 0 100vmax #7a1420;clip-path:inset(0 -100vmax)}
 </style>
 <div id="hero" class="brand"><h1 id="lead"></h1><div id="big"></div>
 <div id="scale" aria-hidden="true"><i id="pin"></i><span style="left:0">0 €</span><span id="max" style="right:0"></span></div>
@@ -80,7 +85,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 </style>
 <h1 style="font-size:28px;margin-bottom:10px">Ιστορικό</h1><div id="hist" role="group" aria-label="Διάλεξε μήνα"></div>
 <div style="display:flex;align-items:center;justify-content:space-between"><button id="prev" aria-label="Προηγούμενος μήνας">‹</button><h1 id="mname"></h1><button id="next" aria-label="Επόμενος μήνας">›</button></div>
-<p class="soft" style="margin-top:22px">Έξοδα μήνα</p><p id="mout" style="font-size:48px;line-height:1.1;font-weight:500;letter-spacing:-.03em"></p><p id="cmp" style="margin-top:4px"></p><p id="min" class="soft"></p>
+<p class="soft" style="margin-top:22px">Έξοδα μήνα</p><p id="mout" style="font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.03em"></p><p id="cmp" style="margin-top:4px"></p><p id="min" class="soft"></p>
 <div id="cats" style="margin-top:20px"></div><div id="mlist"></div>
 </section>
 
@@ -95,12 +100,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 </main>
 
 <style>
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{flex:1;max-width:240px;min-height:60px;border:0;border-top:4px solid transparent;border-radius:0}nav button[aria-current=page]{border-top-color:var(--hot);font-weight:600}
 dialog{width:min(460px,calc(100% - 24px));border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:#0009}
-#toast{position:fixed;left:12px;right:12px;bottom:78px;max-width:480px;margin:auto;background:var(--btn);color:var(--btnink);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:56px}#toast span{flex:1}#toast button{border-color:currentColor}
+#toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:480px;margin:auto;background:var(--btn);color:var(--btnink);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:56px}#toast span{flex:1}#toast button{border-color:currentColor}
 </style>
-<nav id="nav" hidden><button data-tab="home">Σήμερα</button><button data-tab="month">Μήνας</button><button data-tab="set">Ρυθμίσεις</button></nav>
 <dialog id="dlg"><form id="fd"><h1 id="dt"></h1><div id="df"></div><p id="derr" role="alert" style="margin-top:10px;font-weight:600"></p>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="main" style="flex:1">Αποθήκευση</button><button type="button" id="ddel">Διαγραφή</button><button type="button" id="dx">Άκυρο</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Αναίρεση</button></div>
