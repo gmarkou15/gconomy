@@ -26,3 +26,4 @@
 - `manifest.webmanifest`, `icons/`: όνομα και εικονίδιο
 - `fonts/`: Commissioner (δες `fonts/LICENSE`)
 - `claude-version/`: η πρώτη έκδοση, που τρέχει ως σελίδα μέσα στο Claude, και το εξώφυλλο (`thumb.png`)
+- `ocr/`: ανάγνωση αποδείξεων στη συσκευή με [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0, δες `ocr/LICENSE`)

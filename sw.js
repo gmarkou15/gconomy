@@ -25,5 +25,6 @@ self.addEventListener('fetch',e=>{
       return await c.match('./')||fetch(r)})());
     return;
   }
-  e.respondWith(caches.open(CACHE).then(c=>c.match(r)).then(m=>m||fetch(r)));
+  // Η ανάγνωση αποδείξεων είναι μεγάλη: αποθηκεύεται μόνο αν τη χρησιμοποιήσει κάποιος
+  e.respondWith((async()=>{const c=await caches.open(CACHE),m=await c.match(r);if(m)return m;const n=await fetch(r);if(n.ok&&r.url.includes('/ocr/'))await c.put(r,n.clone());return n})());
 });
