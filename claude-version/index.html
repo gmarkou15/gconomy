@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Gconomy, a personal expense and budget tracker in Greek. Shows how much you can spend today, based on your balance, unpaid bills, savings goal and days until next income. You type an expense such as coffee 3,50 and it is categorised. Three tabs: home with one-tap frequent expenses and savings jars, month history with pace line, category limits and spending calendar, settings. Dark red header with a pale petrol-grey G logo shaped like a wallet and pointer. Also known as a daily allowance or money management app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6ecee,#172125);--ink:light-dark(#1b2a30,#e8eff1);--soft:light-dark(#4a5d65,#a3b5bb);--line:light-dark(#bccace,#34464d);--card:light-dark(#f8fafb,#213036);--fill:light-dark(#d3dee1,#2f424a);--hot:light-dark(#7a1420,#e5737c);--btn:light-dark(#34505a,#b9cdd3);--btnink:light-dark(#fff,#17262b)}
+:root{color-scheme:light dark;--bg:light-dark(#e6ecee,#172125);--ink:light-dark(#1b2a30,#e8eff1);--soft:light-dark(#4a5d65,#a3b5bb);--line:light-dark(#bccace,#34464d);--card:light-dark(#f8fafb,#213036);--fill:light-dark(#d3dee1,#2f424a);--calm:light-dark(#5f7f8a,#8fb0ba);--hot:light-dark(#7a1420,#e5737c);--btn:light-dark(#34505a,#b9cdd3);--btnink:light-dark(#fff,#17262b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -88,24 +88,29 @@ body:not(.home):has(#note[hidden]) header{border-radius:0 0 22px 22px}
 
 <section id="month" hidden>
 <style>
-#hist{display:flex;overflow-x:auto;margin:0 -18px 20px;padding:0 18px;border-bottom:1px solid var(--line);scrollbar-width:none}
+#hist{display:flex;overflow-x:auto;margin:0 -18px 20px;padding:0 18px;scrollbar-width:none}
 .col{flex:1 0 58px;height:158px;border:0;background:none;border-radius:0;padding:0 5px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:center;font-size:14px;color:var(--soft)}
-.col i{display:block;background:var(--line);transform-origin:bottom;margin:4px 0 6px;transition:background .25s}.col span{white-space:nowrap;font-size:13px}
-.col[aria-pressed=true]{color:var(--ink);font-weight:600}.col[aria-pressed=true] i{background:var(--hot)}
+.col i{display:block;width:26px;align-self:center;transform-origin:bottom;background:var(--calm);transition:opacity .25s;opacity:.5}.col i.fx{background:var(--soft);margin-top:2px;opacity:.3}.col i:first-of-type{border-radius:5px 5px 0 0;margin-top:5px}.col em{font-style:normal;margin-top:7px}.col span{white-space:nowrap;font-size:13px}
+.col[aria-pressed=true]{color:var(--ink);font-weight:600}.col[aria-pressed=true] i{background:var(--hot);opacity:1}.col[aria-pressed=true] i.fx{background:var(--soft);opacity:.75}
 </style>
-<h1 style="font-size:28px;margin-bottom:10px">Ιστορικό</h1><div id="hist" role="group" aria-label="Διάλεξε μήνα"></div>
+<h1 style="font-size:28px;margin-bottom:10px">Ιστορικό</h1><div id="hist" role="group" aria-label="Διάλεξε μήνα"></div><div class="key" id="hkey" style="margin:-12px 0 20px"></div>
 <div style="display:flex;align-items:center;justify-content:space-between"><button id="prev" aria-label="Προηγούμενος μήνας">‹</button><h1 id="mname"></h1><button id="next" aria-label="Επόμενος μήνας">›</button></div>
 <p class="soft" style="margin-top:22px">Έξοδα μήνα</p><p id="mout" style="font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.03em"></p><p id="cmp" style="margin-top:4px"></p><p id="min" class="soft"></p>
 <style>
-#pace{height:170px;margin-top:4px}#pace svg{display:block;width:100%;height:100%;overflow:visible}#pace text{font-size:13px;fill:var(--soft)}
-.in .ln{stroke-dasharray:1;animation:line .8s ease-out}
+#pace{height:200px;touch-action:pan-y;cursor:crosshair}#pace:focus-visible{border-radius:8px}#pace svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}#pace text{font-size:13px;fill:var(--soft)}
+.in #pace rect.b{animation:gy .5s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:bottom}.in #ring path{stroke-dasharray:1;animation:line .7s ease-out both}
+.chart{padding:14px}.seg{display:flex;gap:3px;background:var(--fill);border-radius:10px;padding:3px}.seg button{flex:1;background:none;min-height:44px;border-radius:8px}.seg button[aria-pressed=true]{background:var(--card);font-weight:600}
+#read{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 6px;min-height:30px}#read b{font-size:22px;font-weight:600;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:12px;height:12px;border-radius:3px;flex:none}.key i.l{height:0;width:18px;border-radius:0;border-top:2px dashed var(--soft)}.key i.s{height:3px;width:18px}
+#ring{display:block;width:min(100%,300px);margin:6px auto 4px;overflow:visible}#ring path{cursor:pointer;transition:opacity .2s;fill:none}#ring text{text-anchor:middle;fill:var(--ink);pointer-events:none}#ring g{pointer-events:none}
+.in .ln:not(.d){stroke-dasharray:1;animation:line .8s ease-out}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:460px}#cal span{text-align:center;font-size:13px;color:var(--soft)}
 #cal button{min-height:44px;padding:0;border:0;border-radius:8px;background:var(--card);font-size:15px}#cal button:disabled{opacity:.45;cursor:default}
 #cal .h1{background:color-mix(in srgb,#b5303f 16%,var(--card))}#cal .h2{background:color-mix(in srgb,#b5303f 36%,var(--card))}#cal .h3{background:#a82c3a;color:#fff}#cal .h4{background:#7a1420;color:#fff}
 #cal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
 </style>
-<h2>Ρυθμός</h2><p class="soft" id="pcap"></p><div id="pace"></div>
-<h2>Κατηγορίες</h2><p class="soft">Πάτα μία για να βάλεις όριο.</p><div class="card" id="cats" style="margin-top:8px"></div>
+<h2>Μέρα με τη μέρα</h2><div class="card chart"><div class="seg" role="group" aria-label="Τι δείχνει το διάγραμμα"><button data-cm="day">Κάθε μέρα</button><button data-cm="sum">Συνολικά</button></div><div id="read" aria-live="polite"><span class="soft"></span><b></b></div><div id="pace" tabindex="0" role="img"></div><div class="key" id="pkey"></div></div>
+<h2>Πού πήγαν</h2><div class="card chart" id="rbox"><div class="seg" id="fseg" role="group" aria-label="Με ή χωρίς πάγια"><button data-fx="1">Όλα</button><button data-fx="">Χωρίς πάγια</button></div><svg id="ring" viewBox="0 0 300 300"></svg></div><p class="soft" style="margin:14px 2px 8px">Πάτα μια κατηγορία για να βάλεις όριο.</p><div class="card" id="cats"></div>
 <h2>Ημερολόγιο</h2><p class="soft">Πιο έντονο κόκκινο, περισσότερα έξοδα. Χωρίς τα πάγια.</p><div id="cal" style="margin-top:10px"></div>
 <div id="mlist"></div>
 </section>
@@ -309,14 +314,34 @@ const daily=m=>{const d=at(m+'-01'),o=Array(new Date(d.getFullYear(),d.getMonth(
 /* Τα πιο συχνά έξοδα των τελευταίων 60 ημερών, ένα ποσό ανά όνομα */
 const often=()=>{const g={},t=today();for(const e of E.values())if(e.c<0&&!e.r&&gap(e.d,t)<60){const k=norm(e.n)+'|'+e.c,x=g[k]??={n:e.n,c:e.c,cat:e.cat,k:0,t:0};x.k++;if(e.t>x.t){x.t=e.t;x.n=e.n;x.cat=e.cat;x.a=e.a}}
   const seen=new Set();return Object.values(g).sort((a,b)=>b.k-a.k||b.t-a.t).filter(x=>!seen.has(norm(x.n))&&seen.add(norm(x.n))).slice(0,5)};
+const fixIn=m=>-[...E.values()].reduce((a,e)=>e.c<0&&!off(e)&&e.r&&e.d.startsWith(m)?a+e.c:a,0);
+const pct=(v,t)=>{const x=v/t*100;return x<1?'κάτω από 1%':Math.round(x)+'%'};
+let withFix=true,hotCat='',mode='day',scrub=null,plot=null;
+/* Δαχτυλίδι: κάθε κομμάτι έχει και το εικονίδιό του, για να μην εξαρτάται μόνο από το χρώμα */
+const drawRing=(C,sum)=>{const R=112,W=44,L=2*Math.PI*R,g=C.length>1?3:0;let a=-Math.PI/2;const h=hotCat&&C.find(x=>x[0]===hotCat),P=(t,r=R)=>[150+r*Math.cos(t),150+r*Math.sin(t)].map(n=>n.toFixed(2));
+  const seg=C.map(([c,v])=>{const w=v/sum*2*Math.PI,s=a+g/2/R,e=Math.max(s+.012,a+w-g/2/R),m=a+w/2;a+=w;const col=`light-dark(${LOOK[c]?.[0]},color-mix(in srgb,${LOOK[c]?.[0]} 82%,white))`,[ix,iy]=P(m),big=w*R>36;
+    const d=C.length===1?`M150 ${150-R}A${R} ${R} 0 1 1 149.9 ${150-R}`:`M${P(s)}A${R} ${R} 0 ${e-s>Math.PI?1:0} 1 ${P(e)}`;
+    return`<path data-cat="${esc(c)}" pathLength="1" d="${d}" stroke-width="${W}" style="stroke:${col};opacity:${h&&h[0]!==c?.3:1}"/>`+(big?`<g transform="translate(${ix-11} ${iy-11}) scale(.92)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LOOK[c]?.[1]||''}</g>`:'')}).join('');
+  const nm=h?h[0]:'',cut=nm.length>17?nm.split(' και ')[0]:nm;
+  $('ring').setAttribute('role','img');$('ring').setAttribute('aria-label',C.map(([c,v])=>c+' '+eur(v)).join(', '));
+  $('ring').innerHTML=seg+`<text x="150" y="${h?132:140}" style="font-size:15px;fill:var(--soft)">${h?esc(cut):'Σύνολο'}</text><text x="150" y="${h?164:172}" style="font-size:${eur(h?h[1]:sum).length>9?25:31}px;font-weight:600">${eur(h?h[1]:sum)}</text>${h?`<text x="150" y="188" style="font-size:15px;fill:var(--soft)">${pct(h[1],sum)}</text>`:''}`};
+/* Δύο όψεις: κάθε μέρα με το ποσό ημέρας για γραμμή, ή συνολικά με τον προηγούμενο μήνα */
 function drawPace(dd,t){
-  const el=$('pace'),W=el.clientWidth,H=170,T=26,B=24,cur=shown===t.slice(0,7),sum=a=>{let s=0;return a.map(v=>s+=v)};if(!W)return;
-  const A=sum(dd).slice(0,cur?+t.slice(8):31),pm=shift(shown,-1),P=sum(daily(pm)),old=P.at(-1)>0,mon=x=>at(x+'-01').toLocaleDateString('el-GR',{month:'short'}).replace('.','');
-  const top=Math.max(1,A.at(-1),old?P.at(-1):0),X=i=>i/30*(W-4)+2,Y=v=>H-B-v/top*(H-B-T),path=a=>'M'+a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');
-  $('pcap').textContent='Σύνολο μέρα με τη μέρα, χωρίς τα πάγια.'+(old?'':' Η σύγκριση θα εμφανιστεί όταν υπάρχουν έξοδα και στον προηγούμενο μήνα.');
-  const e=A.at(-1),ex=X(A.length-1),up=!old||e>=P[Math.min(A.length,P.length)-1],near=ex>W-80,room=ex<W-110;
-  const xa=up&&ex>90?ex-4:room?ex+(up?0:8):ex,aa=(up&&ex>90)||!room?'end':'start',ya=Y(e)+(up?-11:20),yp=Y(P.at(-1))+(near&&up?36:-9);
-  el.innerHTML=`<svg role="img" aria-label="Σύνολο εξόδων μέρα με τη μέρα"><path d="M2 ${H-B}H${W-2}" stroke="var(--line)"/>${[1,10,20,31].map(d=>`<text x="${X(d-1)}" y="${H-6}" text-anchor="${d===1?'start':d===31?'end':'middle'}">${d}</text>`).join('')}${old?`<path class="ln" pathLength="1" d="${path(P)}" fill="none" stroke="var(--soft)" stroke-width="2" opacity=".6"/><text x="${W-2}" y="${yp}" text-anchor="end">${mon(pm)} ${eur(P.at(-1))}</text>`:''}<path class="ln" pathLength="1" d="${path(A)}" fill="none" stroke="var(--hot)" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${ex}" cy="${Y(A.at(-1))}" r="5" fill="var(--hot)"/><text x="${xa}" y="${ya}" text-anchor="${aa}" style="fill:var(--ink);font-weight:600">${mon(shown)} ${eur(A.at(-1))}</text></svg>`}
+  const el=$('pace'),W=el.clientWidth,H=200,B=24,cur=shown===t.slice(0,7),n=dd.length,now=cur?+t.slice(8):n,acc=a=>{let s=0;return a.map(v=>s+=v)};if(!W)return;
+  document.querySelectorAll('[data-cm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===mode));
+  const mon=x=>at(x+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'}).split(' ')[0],pm=shift(shown,-1),prev=daily(pm),old=prev.some(v=>v),lim=S.daily||0,ticks=[1,8,15,22,n],used=dd.slice(0,now),tot=used.reduce((a,v)=>a+v,0);
+  const ax=X=>`<path d="M0 ${H-B+.5}H${W}" stroke="var(--line)"/>`+ticks.map(d=>`<text x="${X(d-1)}" y="${H-5}" text-anchor="${d===1&&mode==='sum'?'start':d===n?'end':'middle'}">${d}</text>`).join('');let h='',X;
+  if(scrub!==null)scrub=Math.max(0,Math.min(now-1,scrub));
+  if(mode==='day'){const top=Math.max(1,...used,lim*1.15),T=24,slot=W/n,bw=Math.min(24,slot-2);X=i=>i*slot+slot/2;const Y=v=>H-B-v/top*(H-B-T),mi=used.indexOf(Math.max(...used));
+    h=used.map((v,i)=>{if(!v)return`<rect x="${X(i)-bw/2}" y="${H-B-2}" width="${bw}" height="2" fill="var(--line)"/>`;const y=Y(v),r=Math.min(4,bw/2,H-B-y);return`<rect class="b" style="animation-delay:${i*12}ms" x="${X(i)-bw/2}" y="${y}" width="${bw}" height="${H-B-y}" rx="${r}" fill="${lim&&v>lim?'var(--hot)':'var(--calm)'}" opacity="${scrub!==null&&scrub!==i?.4:1}"/><rect x="${X(i)-bw/2}" y="${Math.max(y,H-B-r)}" width="${bw}" height="${Math.min(r,H-B-y)}" fill="${lim&&v>lim?'var(--hot)':'var(--calm)'}" opacity="${scrub!==null&&scrub!==i?.4:1}"/>`}).join('');
+    if(lim)h+=`<path d="M0 ${Y(lim)}H${W}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    if(used[mi]&&scrub===null)h+=`<text x="${Math.min(W-24,Math.max(24,X(mi)))}" y="${Y(used[mi])-7}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${eur(used[mi])}</text>`;
+    const over=lim?used.filter(v=>v>lim).length:0;$('pkey').innerHTML=lim?`<span><i style="background:var(--calm)"></i>Μέσα στο ποσό</span><span><i style="background:var(--hot)"></i>Πάνω, ${over} ${over===1?'μέρα':'μέρες'}</span><span><i class="l"></i>Ποσό ημέρας ${eur(lim)}</span>`:'<span>Χωρίς τα πάγια</span>'}
+  else{const A=acc(used),Q=acc(prev),top=Math.max(1,A.at(-1),old?Q.at(-1):0),T=14,Y=v=>H-B-v/top*(H-B-T),nn=Math.max(n,prev.length);X=i=>i/(nn-1)*(W-10)+5;const path=a=>'M'+a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L'),i=scrub??now-1;
+    h=(old?`<path class="ln" pathLength="1" d="${path(Q)}" fill="none" stroke="var(--calm)" stroke-width="2" stroke-linejoin="round"/>`:'')+`<path d="${path(A)}L${X(now-1)} ${H-B}L${X(0)} ${H-B}Z" fill="var(--hot)" opacity=".1"/><path class="ln" pathLength="1" d="${path(A)}" fill="none" stroke="var(--hot)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+(scrub!==null?`<path d="M${X(i)} ${T}V${H-B}" stroke="var(--soft)"/>`:'')+(old&&i<Q.length?`<circle cx="${X(i)}" cy="${Y(Q[i])}" r="5" fill="var(--calm)" stroke="var(--card)" stroke-width="2"/>`:'')+`<circle cx="${X(i)}" cy="${Y(A[i])}" r="6" fill="var(--hot)" stroke="var(--card)" stroke-width="2"/>`;
+    $('pkey').innerHTML=`<span><i class="s" style="background:var(--hot)"></i>${mon(shown)}, ${eur(A[i])}</span>`+(old?`<span><i class="s" style="background:var(--calm)"></i>${mon(pm)}, ${eur(Q[Math.min(i,Q.length-1)])}</span>`:'<span>Η σύγκριση θα εμφανιστεί τον επόμενο μήνα</span>')}
+  el.innerHTML=`<svg aria-hidden="true">${ax(X)}${h}</svg>`;el.setAttribute('aria-label',`Έξοδα ανά ημέρα χωρίς τα πάγια, ${mon(shown)}. Σύνολο ${eur(tot)}. Με τα βελάκια βλέπεις κάθε μέρα.`);plot={X,now,dd,t};
+  const f0=[...E.values()].filter(e=>e.c<0&&!e.r).map(e=>e.d).sort()[0]||'',sk=f0.startsWith(shown)?+f0.slice(8)-1:0,[a,b]=$('read').children;if(scrub!==null){a.textContent=day(shown+'-'+pad(scrub+1));b.textContent=eur(mode==='day'?used[scrub]:acc(used)[scrub])}else{a.textContent=mode==='day'?'Μέσος όρος τη μέρα'+(sk?', από '+(sk+1)+'/'+ +shown.slice(5):''):cur?'Ως σήμερα':'Όλος ο μήνας';b.textContent=eur(mode==='day'?Math.round(tot/Math.max(1,now-sk)):tot)}}
 /* Οι σελίδες που ανοίγουν από τις Ενέργειες */
 const PAGES=['review','can','accts','pots','debts','subs','limits'];
 const go=t=>{tab=t;draw();scrollTo(0,0);play($(PAGES.includes(t)?'p-'+t:t))};
@@ -345,13 +370,17 @@ function draw(){
   $('last').innerHTML=byDay(L,6)||'<div class="card"><p class="soft">Γράψε το πρώτο σου έξοδο στο πεδίο πιο πάνω.</p></div>';
   const M=L.filter(([,e])=>e.d.startsWith(shown)),by={};let o=0,i=0;for(const x of M){const e=x[1];if(off(e));else if(e.c>0)i+=e.c;else{o-=e.c;by[e.cat]=(by[e.cat]||0)-e.c}}
   $('mname').textContent=at(shown+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'});$('next').disabled=shown>=m.t.slice(0,7);count($('mout'),o);$('min').textContent='Έσοδα '+eur(i);
-  const cur=m.t.slice(0,7),first=L.reduce((a,[,e])=>e.d.slice(0,7)<a?e.d.slice(0,7):a,shift(cur,-5)),hs=[];for(let x=first;x<=cur;x=shift(x,1))hs.push([x,spentIn(x)]);
+  const cur=m.t.slice(0,7),first=L.reduce((a,[,e])=>e.d.slice(0,7)<a?e.d.slice(0,7):a,cur),hs=[];for(let x=first;x<=cur;x=shift(x,1))hs.push([x,spentIn(x)]);
   const top=Math.max(1,...hs.map(h=>h[1]));
-  $('hist').innerHTML=hs.map(([x,v])=>`<button class="col" data-m="${x}" aria-pressed="${x===shown}" aria-label="${at(x+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'})}, ${eur(v)}"><span>${v?Math.round(v/100).toLocaleString('el-GR')+' €':''}</span><i style="height:${v?Math.max(4,v/top*88):2}px"></i>${at(x+'-01').toLocaleDateString('el-GR',{month:'short'}).replace('.','')}${x.endsWith('-01')?' '+x.slice(2,4):''}</button>`).join('');
+  const anyFix=hs.some(([x])=>fixIn(x));$('hist').style.justifyContent=hs.length<5?'flex-start':'';
+  $('hist').innerHTML=hs.map(([x,v])=>{const f=fixIn(x),H=q=>Math.round(q/top*92);return`<button class="col" data-m="${x}" style="${hs.length<5?'flex:0 0 74px':''}" aria-pressed="${x===shown}" aria-label="${at(x+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'})}, ${eur(v)}${f?', από αυτά πάγια '+eur(f):''}"><span>${v?Math.round(v/100).toLocaleString('el-GR')+' €':''}</span>${v-f||!v?`<i style="height:${Math.max(3,H(v-f))}px"></i>`:''}${f?`<i class="fx" style="height:${Math.max(3,H(f))}px"></i>`:''}<em>${at(x+'-01').toLocaleDateString('el-GR',{month:'short'}).replace('.','')}${x.endsWith('-01')?' '+x.slice(2,4):''}</em></button>`}).join('');
+  $('hkey').hidden=!anyFix;$('hkey').innerHTML='<span><i style="background:var(--hot)"></i>Δικά σου έξοδα</span><span><i style="background:var(--soft);opacity:.75"></i>Πάγια</span>';
   const was=spentIn(shift(shown,-1),shown===cur?+m.t.slice(8):31),df=o-was;
   $('cmp').textContent=was?(df?eur(Math.abs(df))+(df<0?' λιγότερα':' περισσότερα')+' από τον προηγούμενο μήνα':'Ίδια με τον προηγούμενο μήνα')+(shown===cur?' ως την ίδια μέρα':''):'';
-  const C=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $('cats').innerHTML=C.map(([c,v])=>{const l=limit(c),full=l||C[0][1];return`<button class="row" data-sheet="limit" data-id="${esc(c)}">${icon(c)}<span><span style="display:flex;justify-content:space-between;gap:8px"><b style="white-space:normal;font-weight:500">${esc(c)}</b><b>${eur(v)}${l?' από '+eur(l):''}</b></span><span class="track"><i class="bar" style="width:${Math.min(100,Math.max(1,v/full*100))}%;background:${LOOK[c]?.[0]||'var(--soft)'}"></i></span>${l?`<span class="soft"${v>l?' style="color:var(--hot);font-weight:600"':''}>${v>l?'Πάνω από το όριο κατά '+eur(v-l):'Μένουν '+eur(l-v)}</span>`:''}</span></button>`}).join('')||'<p class="soft">Κανένα έξοδο αυτόν τον μήνα.</p>';
+  const own={};let ot=0,ft=0;for(const[,e]of M)if(e.c<0&&!off(e)){if(e.r)ft-=e.c;else{own[e.cat]=(own[e.cat]||0)-e.c;ot-=e.c}}
+  const all=withFix||!ft||!ot,src=all?by:own,sum1=all?ft+ot:ot,C=Object.entries(src).sort((a,b)=>b[1]-a[1]);$('fseg').hidden=!ft||!ot;$('rbox').hidden=!C.length;document.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.fx===all));
+  if(hotCat&&!src[hotCat])hotCat='';drawRing(C,sum1);
+  $('cats').innerHTML=C.map(([c,v])=>{const l=limit(c),u=by[c];return`<button class="row" data-sheet="limit" data-id="${esc(c)}">${icon(c)}<span><span style="display:flex;justify-content:space-between;gap:8px"><b style="white-space:normal;font-weight:500">${esc(c)}</b><b>${eur(v)}</b></span>${l?`<span class="track"><i class="bar" style="width:${Math.min(100,Math.max(1,u/l*100))}%;background:${u>l?'var(--hot)':'var(--calm)'}"></i></span><span class="soft"${u>l?' style="color:var(--hot);font-weight:600"':''}>${u>l?`Πάνω από το όριο των ${eur(l)} κατά ${eur(u-l)}`:`Μένουν ${eur(l-u)} ως το όριο των ${eur(l)}`}</span>`:`<span class="soft">${pct(v,sum1)} ${all?'του μήνα':'χωρίς τα πάγια'}</span>`}</span></button>`}).join('')||'<p class="soft">Κανένα έξοδο αυτόν τον μήνα.</p>';
   const dd=daily(shown),mx=Math.max(1,...dd),n0=(at(shown+'-01').getDay()+6)%7;
   if(pick&&!pick.startsWith(shown))pick='';
   $('cal').innerHTML=['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')+dd.map((v,i)=>{const d=shown+'-'+pad(i+1);return`<button data-day="${d}" class="${v?'h'+Math.min(4,1+Math.floor(v/mx*3.99)):''}" ${i?'':`style="grid-column:${n0+1}"`} ${d>m.t?'disabled':''} aria-pressed="${d===pick}" aria-label="${day(d)}, ${eur(v)}">${i+1}</button>`}).join('');
@@ -445,10 +474,10 @@ $('fsetup').onsubmit=ev=>{ev.preventDefault();const b=cents($('sbal').value),a=c
   if(b===null||a===null||g===null||dd===null)return $('serr').textContent='Γράψε τα ποσά με αριθμούς, π.χ. 400 ή 12,50';if(a&&!okday($('sday').value))return $('serr').textContent='Γράψε ποια μέρα του μήνα μπαίνει το έσοδο (1 έως 31).';
   run(()=>store.put('settings',{...(dd?{daily:dd,dailyT:t}:{}),bal:{c:b,t},goal:g,goalT:t,kept:0,learn:[],rec:a?[{id:uid(),kind:'in',name:$('sname').value.trim()||'Μισθός',c:a,day:+$('sday').value,from:today()}]:[]}))};
 $('moved').onclick=()=>{if(!synced)return;const v=model().saved,old=S,id='e_'+uid();run(async()=>{await store.put(id,{n:'Αποταμίευση',c:-v,cat:'Αποταμίευση',r:'save',d:today(),t:Date.now(),...tag()});await store.put('settings',{...S,kept:-S.goal,goalT:Date.now()})},eur(v)+' βγήκαν από το υπόλοιπο',async()=>{await store.del(id);await store.put('settings',old)})};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);const step=n=>{shown=shift(shown,n);draw();play($('pace'));play($('cats'));play($('mlist'));document.querySelector('.col[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);const step=n=>{scrub=null;hotCat='';shown=shift(shown,n);draw();play($('pace').parentNode);play($('rbox'));play($('cats'));play($('mlist'));document.querySelector('.col[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
 document.addEventListener('change',ev=>{if(ev.target.id==='dsel'){setA(ev.target.value);draw();$('dsel').focus();toast('Βασικός λογαριασμός: '+acct(curA()).name)}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){if(d.tab==='month')shown=today().slice(0,7);tab=d.tab;$('big')._now=$('mout')._now=0;$('big')._to=$('mout')._to=null;go(tab);$('hist').scrollLeft=1e6}
+  if(d.tab){if(d.tab==='month'){scrub=null;hotCat=''}if(d.tab==='month')shown=today().slice(0,7);tab=d.tab;$('big')._now=$('mout')._now=0;$('big')._to=$('mout')._to=null;go(tab);$('hist').scrollLeft=1e6}
   if(b.id==='anew')open(accts().length?'acct':'split');
   if(d.story)story(d.story);
   if(d.go){if($('menu').open)$('menu').close();go(d.go);if(d.go==='can')$('cq').focus()}
@@ -457,9 +486,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
     if(synced)run(()=>store.put('settings',{...old,asked:today(),...(pt?{pots:old.pots.map(y=>y.id===to?{...y,c:y.c+x}:y)}:to==='aside'?{kept:old.kept+x}:{})}),pt?`Μπήκαν ${eur(x)}: ${pt.name}`:to==='aside'?`Μπήκαν ${eur(x)} στην άκρη`:S.daily?'Έμειναν στο υπόλοιπο':'Μοιράστηκαν στις επόμενες μέρες',()=>store.put('settings',old))}
   if(d.q){const q=quick[d.q];if(q)add(q,q.cat,today(),useA(q.a))}
   if(d.day){pick=pick===d.day?'':d.day;const x=d.day;draw();document.querySelector(`#cal [data-day="${x}"]`)?.focus({preventScroll:true});if(pick)$('mlist').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
-  if(d.m){shown=d.m;draw();play($('pace'));play($('cats'));play($('mlist'));document.querySelector(`[data-m="${d.m}"]`)?.focus({preventScroll:true})}if(d.sheet)open(d.sheet,d.id,d.kind);
+  if(d.cm){mode=d.cm;scrub=null;drawPace(daily(shown),today());play($('pace').parentNode)}
+  if(d.fx!==undefined){withFix=!!d.fx;hotCat='';draw();play($('rbox'))}
+  if(d.m){scrub=null;hotCat='';shown=d.m;draw();play($('pace').parentNode);play($('rbox'));play($('cats'));play($('mlist'));document.querySelector(`[data-m="${d.m}"]`)?.focus({preventScroll:true})}if(d.sheet)open(d.sheet,d.id,d.kind);
   const id=d.ok||d.skip;if(id){const o=S.rec.flatMap(occ).find(o=>o.id===id);if(!o)return;const r=o.r;(d.ok&&!accts().some(x=>x.id===r.a)?pickAcct(r.kind==='in',r.name+', '+eur(r.c)):Promise.resolve(r.a)).then(pa=>{if(pa===null)return;b.disabled=true;fresh={id,t:Date.now()};
     run(async()=>{if(r.kind==='in'&&synced)await store.put('settings',{...S,streak:seal()});await store.put(id,{n:r.name,c:d.skip?0:r.kind==='in'?r.c:-r.c,cat:r.kind==='in'?'':guess(r.name)==='Άλλα'?r.sub?'Διασκέδαση':'Σπίτι και λογαριασμοί':guess(r.name),r:r.id,p:o.p,d:today(),t:Date.now(),...tag(pa)})},d.skip?'Παραλείφθηκε για αυτόν τον μήνα':r.name+(r.kind==='in'?': μπήκε':': πληρώθηκε'),()=>store.del(id)).then(()=>b.disabled=false)})}});
+{const el=$('pace'),mv=e=>{if(!plot)return;const x=e.clientX-el.getBoundingClientRect().left;let b=0;for(let i=1;i<plot.now;i++)if(Math.abs(plot.X(i)-x)<Math.abs(plot.X(b)-x))b=i;if(b!==scrub){scrub=b;drawPace(plot.dd,plot.t)}};
+  el.onpointerdown=e=>{el.parentNode.classList.remove('in');mv(e)};el.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)mv(e)};el.onpointerleave=e=>{if(e.pointerType==='mouse'){scrub=null;if(plot)drawPace(plot.dd,plot.t)}};
+  el.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k&&plot){e.preventDefault();scrub=scrub===null?plot.now-1:Math.max(0,Math.min(plot.now-1,scrub+k));drawPace(plot.dd,plot.t)}};
+  el.onblur=()=>{if(scrub!==null&&plot){scrub=null;drawPace(plot.dd,plot.t)}};
+  $('ring').onclick=e=>{const c=e.target.closest('[data-cat]')?.dataset.cat||'';$('rbox').classList.remove('in');hotCat=c===hotCat?'':c;draw()}}
 addEventListener('resize',()=>{if(S&&tab==='month')drawPace(daily(shown),today())});
 const sendCard=async(b,name)=>{const d=await window.claude?.use?.('downloads');if(!d)return toast('Η λήψη δεν είναι διαθέσιμη εδώ.');try{await d.save({filename:name,data:b})}catch{toast('Η κάρτα δεν αποθηκεύτηκε.')}};
 /* Ανασκόπηση μήνα ή χρόνου σε stories */
