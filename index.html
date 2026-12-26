@@ -97,7 +97,6 @@ body:not(.home):has(#note[hidden]) header{border-radius:0 0 22px 22px}
 <div id="quick" role="group" aria-label="Συχνά έξοδα, προσθήκη με ένα πάτημα"></div><div id="warn"></div>
 <p class="soft" id="hint" style="margin-top:8px"></p>
 <div id="remind" class="row" style="margin-top:20px;border:0;background:var(--card);border-radius:16px;padding:14px" hidden><span><span style="font-weight:600">Κράτα ένα αντίγραφο</span><span class="soft" id="rtext"></span></span><button class="main" id="rbtn">Αποθήκευση</button></div>
-<button id="more" style="margin-top:16px;width:100%;max-width:400px;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--card);font-weight:600"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/></svg>Ενέργειες</button>
 <div id="over"></div>
 <div id="due"></div>
 <h2>Τελευταία</h2><div id="last"></div>
@@ -127,69 +126,66 @@ body:not(.home):has(#note[hidden]) header{border-radius:0 0 22px 22px}
 #cal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
 </style>
 <h2>Μέρα με τη μέρα</h2><div class="card chart"><div class="seg" role="group" aria-label="Τι δείχνει το διάγραμμα"><button data-cm="day">Κάθε μέρα</button><button data-cm="sum">Συνολικά</button></div><div id="read" aria-live="polite"><span class="soft"></span><b></b></div><div id="pace" tabindex="0" role="img"></div><div class="key" id="pkey"></div></div>
-<h2>Πού πήγαν</h2><div class="card chart" id="rbox"><div class="seg" id="fseg" role="group" aria-label="Με ή χωρίς πάγια"><button data-fx="1">Όλα</button><button data-fx="">Χωρίς πάγια</button></div><svg id="ring" viewBox="0 0 300 300"></svg></div><p class="soft" style="margin:14px 2px 8px">Πάτα μια κατηγορία για να βάλεις όριο.</p><div class="card" id="cats"></div>
+<h2>Πού πήγαν</h2><div class="card chart" id="rbox"><div class="seg" id="fseg" role="group" aria-label="Με ή χωρίς πάγια"><button data-fx="1">Όλα</button><button data-fx="">Χωρίς πάγια</button></div><svg id="ring" viewBox="0 0 300 300"></svg></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 8px"><p class="soft">Πάτα μια κατηγορία για να βάλεις όριο.</p><button data-go="limits" style="flex:none">Όλα τα όρια</button></div><div class="card" id="cats"></div>
 <h2>Ημερολόγιο</h2><p class="soft">Πιο έντονο κόκκινο, περισσότερα έξοδα. Χωρίς τα πάγια.</p><div id="cal" style="margin-top:10px"></div>
 <div id="mlist"></div>
 </section>
 
 <section id="p-can" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Πρόβλεψη</h1>
 <p>Γράψε τι σκέφτεσαι να πάρεις και δες τι θα αλλάξει.</p>
 <form id="fc" style="display:grid;grid-template-columns:1fr auto;gap:8px;max-width:400px;margin-top:14px"><input id="cq" aria-label="Τι θέλεις να πάρεις" autocomplete="off" enterkeyhint="done" placeholder="παπούτσια 60"><button class="main">Έλεγχος</button></form><div id="afford" aria-live="polite"></div>
 </section>
 <section id="p-accts" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Λογαριασμοί</h1>
 <p id="atext"></p><div class="card" id="alist" style="margin-top:12px"></div><div id="defa" style="max-width:400px"></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button data-sheet="xfer" id="xbtn" class="main">Μεταφορά</button><button id="anew">Νέος λογαριασμός</button></div>
 </section>
 <section id="p-review" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Ανασκόπηση</h1>
 <p>Πώς πήγε ο μήνας ή ο χρόνος σου, σε λίγες οθόνες. Στο τέλος έχει κάρτα για να τη στείλεις.</p><div id="rlist" style="display:grid;gap:10px;margin-top:16px;max-width:400px"></div>
 </section>
 <section id="p-year" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px" id="yh"></h1>
 <style>#ybar{position:relative;height:16px;border-radius:8px;background:var(--line);margin:16px 0 8px}#ybar>i{display:block;height:100%;border-radius:8px;background:var(--hot);transition:width .6s cubic-bezier(.2,.8,.2,1)}#ybar.ok>i{background:#2a7a4b}#ybar>b{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink)}</style>
 <div id="ybody"></div>
 </section>
 <section id="p-find" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="month">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 10px">Αναζήτηση</h1>
 <input id="fin" type="search" enterkeyhint="search" autocomplete="off" aria-label="Αναζήτηση στις κινήσεις" placeholder="καφές" style="max-width:400px;font-size:18px;min-height:52px">
 <div id="fres"></div>
 </section>
 <section id="p-pots" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Κουμπαράδες</h1>
 <p id="aside"></p><div class="card" id="pots" style="margin-top:12px"></div><button data-sheet="pot" style="margin-top:12px">Νέος κουμπαράς</button>
 </section>
 <section id="p-debts" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="set">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Χρωστούμενα</h1>
 <p class="soft">Γράφονται και από την αρχική: «δάνεισα Νίκο 20» ή «χρωστάω Μαρία 15».</p><div class="card" id="debts" style="margin-top:12px"></div><button data-sheet="debt" style="margin-top:12px">Νέο χρωστούμενο</button>
 </section>
-<section id="p-subs" hidden>
-<button data-tab="home">‹ Πίσω</button>
-<h1 style="font-size:28px;margin:14px 0 6px">Συνδρομές</h1>
-<p id="subsum"></p><div class="card" id="subs" style="margin-top:12px"></div><button data-sheet="rec" data-kind="sub" style="margin-top:12px">Νέα συνδρομή</button>
-</section>
 <section id="p-limits" hidden>
-<button data-tab="home">‹ Πίσω</button>
+<button data-tab="month">‹ Πίσω</button>
 <h1 style="font-size:28px;margin:14px 0 6px">Όρια</h1>
 <p class="soft">Πάτα μια κατηγορία για να βάλεις πόσα θέλεις να ξοδεύεις τον μήνα.</p><div class="card" id="lims" style="margin-top:12px"></div>
 </section>
 
 <section id="set" hidden>
 <h1 style="font-size:28px">Ρυθμίσεις</h1>
+<div id="acts"><button data-go="review"><i class="ic" style="background:#ffffff26"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/></svg></i><span><b>Ανασκόπηση</b><span id="s-review" style="font-size:14px"></span></span></button><button data-go="can"><i class="ic" style="background:#2a7a4b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></svg></i><span><b>Πρόβλεψη</b><span class="soft" id="s-can"></span></span></button><button data-go="pots"><i class="ic" style="background:#7a1420"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/> <path d="M16 10h.01"/> <path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg></i><span><b>Κουμπαράδες</b><span class="soft" id="s-pots"></span></span></button><button data-go="debts"><i class="ic" style="background:#7a5a3c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/> <path d="m21 3 1 11h-2"/> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/> <path d="M3 4h8"/></svg></i><span><b>Χρωστούμενα</b><span class="soft" id="s-debts"></span></span></button><button data-go="year"><i class="ic" style="background:#2a7a4b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></i><span><b id="n-year"></b><span class="soft" id="s-year"></span></span></button></div>
 <h2>Ποσό ημέρας</h2><div class="card"><div class="row"><span><span id="xday" style="font-size:24px"></span><span class="soft" id="xdayt"></span></span><button data-sheet="daily">Αλλαγή</button></div></div>
-<h2>Υπόλοιπο</h2><div class="card"><div class="row"><span><span id="xbal" style="font-size:24px"></span><span class="soft" id="xhow"></span></span><button data-sheet="bal" id="xfix">Διόρθωση</button><button data-go="accts" id="xacc">Λογαριασμοί</button></div><div id="xaccs"></div></div>
+<h2>Υπόλοιπο</h2><div class="card"><div class="row" style="flex-wrap:wrap"><span style="flex:1 1 210px"><span id="xbal" style="font-size:24px"></span><span class="soft" id="xhow"></span></span><button data-sheet="bal" id="xfix">Διόρθωση</button><button data-go="accts" id="xacc">Λογαριασμοί</button></div><div id="xaccs"></div></div>
 <h2>Αποταμίευση</h2><div class="card"><div class="row"><span><span id="xgoal"></span><span class="soft" id="xsaved"></span></span><button data-sheet="goal">Αλλαγή</button></div></div>
 <button id="moved" style="width:100%;margin-top:10px">Τα έβγαλα από τους λογαριασμούς που μετράω εδώ</button>
 <h2>Σταθερά έσοδα</h2><div class="card" id="ins"></div><button data-sheet="rec" data-kind="in" style="margin-top:10px">Προσθήκη εσόδου</button>
 <h2>Πάγια έξοδα</h2><div class="card" id="outs"></div><button data-sheet="rec" data-kind="out" style="margin-top:10px">Προσθήκη πάγιου</button>
+<h2>Συνδρομές</h2><p class="soft" id="subsum"></p><div class="card" id="subs" style="margin-top:8px"></div><button data-sheet="rec" data-kind="sub" style="margin-top:10px">Προσθήκη συνδρομής</button>
 <h2>Πώς δουλεύει</h2><p class="soft">Η εφαρμογή σε τέσσερις οθόνες.</p><button id="thow" style="margin-top:10px">Δες το ξανά</button>
 <h2>Μεταφορά από το Claude</h2><p class="soft">Φέρε όσα έγραψες στην έκδοση που τρέχει μέσα στο Claude.</p><button data-sheet="paste" style="margin-top:10px">Επικόλληση δεδομένων</button>
 <h2>Αντίγραφο ασφαλείας</h2><p class="soft" id="xback"></p>
@@ -202,7 +198,7 @@ dialog{width:min(460px,calc(100% - 24px));border:0;border-radius:14px;background
 #toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--btn);color:var(--btnink);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:56px}#toast span{flex:1}#toast button{background:color-mix(in srgb,currentColor 20%,transparent)}
 </style>
 <input type="file" id="file" accept=".json,application/json" hidden>
-<style>#menu .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}#menu .tiles button{min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;text-align:left;padding:12px;background:var(--card);border-radius:12px;line-height:1.25}#menu .tiles b{font-weight:600;display:block}#menu .tiles .soft{display:block;margin-top:2px}</style>
+<style>#acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}#acts button{min-height:64px;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;background:var(--card);border-radius:12px;line-height:1.25}#acts b{font-weight:600;display:block}#acts span span{display:block;font-size:13px}#acts [data-go=review]{grid-column:1/-1;background:#7a1420;color:#fff}@media(max-width:430px){#acts button{padding:9px;gap:8px}#acts .ic{width:32px;height:32px}#acts .ic svg{width:18px;height:18px}#acts b{font-size:15px}}@media(max-width:350px){#acts{grid-template-columns:1fr}}</style>
 <style>
 #story{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;background:#0d1417;animation:none;overflow:hidden}
 #st{position:relative;height:100%;max-width:min(480px,56.25dvh * 1.15);margin:auto;container-type:size;overflow:hidden;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -231,7 +227,6 @@ dialog{width:min(460px,calc(100% - 24px));border:0;border-radius:14px;background
 </style>
 <dialog id="tour" aria-label="Πώς δουλεύει το Gconomy"><div id="tw"><button id="tx">Παράλειψη</button><div id="tv" aria-live="polite"></div><div id="tn"></div></div></dialog>
 <dialog id="who" aria-labelledby="wt"><h1 id="wt"></h1><p id="wx" class="soft" style="margin-top:4px"></p><div id="wl" style="display:grid;gap:8px;margin:14px 0"></div><button id="wc" style="width:100%">Άκυρο</button></dialog>
-<dialog id="menu" aria-labelledby="mt"><h1 id="mt">Ενέργειες</h1><div class="tiles"><button data-go="review" style="grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;background:#7a1420;color:#fff"><i class="ic" style="background:#ffffff26"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/></svg></i><span><b>Ανασκόπηση</b><span id="s-review" style="font-size:14px"></span></span></button><button data-go="can"><i class="ic" style="background:#2a7a4b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></svg></i><span><b>Πρόβλεψη</b><span class="soft" id="s-can"></span></span></button><button data-go="accts"><i class="ic" style="background:#1c8178"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/> <path d="M14 18v-7"/> <path d="M18 18v-7"/> <path d="M3 22h18"/> <path d="M6 18v-7"/></svg></i><span><b>Λογαριασμοί</b><span class="soft" id="s-accts"></span></span></button><button data-go="pots"><i class="ic" style="background:#7a1420"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/> <path d="M16 10h.01"/> <path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg></i><span><b>Κουμπαράδες</b><span class="soft" id="s-pots"></span></span></button><button data-go="debts"><i class="ic" style="background:#7a5a3c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/> <path d="m21 3 1 11h-2"/> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/> <path d="M3 4h8"/></svg></i><span><b>Χρωστούμενα</b><span class="soft" id="s-debts"></span></span></button><button data-go="subs"><i class="ic" style="background:#7557a0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><span><b>Συνδρομές</b><span class="soft" id="s-subs"></span></span></button><button data-go="limits"><i class="ic" style="background:#2c6c9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></i><span><b>Όρια</b><span class="soft" id="s-limits"></span></span></button><button data-go="year"><i class="ic" style="background:#2a7a4b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></i><span><b id="n-year"></b><span class="soft" id="s-year"></span></span></button><button data-go="find"><i class="ic" style="background:#34505a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></i><span><b>Αναζήτηση</b><span class="soft">Βρες ό,τι έγραψες</span></span></button></div><button id="mx" style="width:100%">Κλείσιμο</button></dialog>
 <dialog id="dlg"><form id="fd"><h1 id="dt"></h1><div id="df"></div><p id="derr" role="alert" style="margin-top:10px;font-weight:600"></p>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="main" style="flex:1">Αποθήκευση</button><button type="button" id="ddel">Διαγραφή</button><button type="button" id="dx">Άκυρο</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Αναίρεση</button></div>
@@ -391,13 +386,13 @@ function drawPace(dd,t){
     $('pkey').innerHTML=`<span><i class="s" style="background:var(--hot)"></i>${mon(shown)}, ${eur(A[i])}</span>`+(old?`<span><i class="s" style="background:var(--calm)"></i>${mon(pm)}, ${eur(Q[Math.min(i,Q.length-1)])}</span>`:'<span>Η σύγκριση θα εμφανιστεί τον επόμενο μήνα</span>')}
   el.innerHTML=`<svg aria-hidden="true">${ax(X)}${h}</svg>`;el.setAttribute('aria-label',`Έξοδα ανά ημέρα χωρίς τα πάγια, ${mon(shown)}. Σύνολο ${eur(tot)}. Με τα βελάκια βλέπεις κάθε μέρα.`);plot={X,now,dd,t};
   const f0=[...E.values()].filter(e=>e.c<0&&!e.r).map(e=>e.d).sort()[0]||'',sk=f0.startsWith(shown)?+f0.slice(8)-1:0,[a,b]=$('read').children;if(scrub!==null){a.textContent=day(shown+'-'+pad(scrub+1));b.textContent=eur(mode==='day'?used[scrub]:acc(used)[scrub])}else{a.textContent=mode==='day'?'Μέσος όρος τη μέρα'+(sk?', από '+(sk+1)+'/'+ +shown.slice(5):''):cur?'Ως σήμερα':'Όλος ο μήνας';b.textContent=eur(mode==='day'?Math.round(tot/Math.max(1,now-sk)):tot)}}
-/* Οι σελίδες που ανοίγουν από τις Ενέργειες */
-const PAGES=['review','year','find','can','accts','pots','debts','subs','limits'];
+/* Σελίδες μέσα στις Ρυθμίσεις ή στον Μήνα (HOME) */
+const PAGES=['review','year','find','can','accts','pots','debts','limits'],HOME={limits:'month',find:'month'};
 const go=t=>{tab=t;draw();scrollTo(0,0);play($(PAGES.includes(t)?'p-'+t:t))};
 function draw(){
   document.body.classList.toggle('intro',!S);document.body.classList.toggle('home',!S||tab==='home');document.body.classList.toggle('start',!S&&synced);
   $('setup').hidden=!!S||!synced;$('nav').hidden=!S;for(const x of['home','month','set'])$(x).hidden=!S||tab!==x;for(const x of PAGES)$('p-'+x).hidden=!S||tab!==x;if(!S){if(synced&&!toured)tour();return}
-  document.querySelectorAll('#nav [data-tab]').forEach(b=>b.dataset.tab===(PAGES.includes(tab)?'home':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav [data-tab]').forEach(b=>b.dataset.tab===(PAGES.includes(tab)?HOME[tab]||'set':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=model(),short=!S.daily&&m.avail<0,over=!short&&m.left<0,L=list();
   $('lead').textContent=short?'Σου λείπουν':over?'Ξεπέρασες το σημερινό κατά':'Διαθέσιμο ποσό ημέρας';
   count($('big'),short?-m.avail:Math.abs(m.left));$('scale').hidden=short;$('max').textContent='από '+eur(Math.max(0,m.per));$('used').textContent='Ξόδεψες '+eur(m.spent);$('pin').style.width=(m.per>0?Math.min(100,m.spent/m.per*100):m.spent?100:0)+'%';$('bar').classList.toggle('full',over);
@@ -407,13 +402,12 @@ function draw(){
   const yd=past()[ago(1)],lo=yd?yd.per-yd.spent:0,ask=S.asked!==m.t&&lo>=100&&lo<=m.avail;
   $('over').innerHTML=ask?`<div class="box"><b>Χθες σου περίσσεψαν ${eur(lo)}</b><p class="soft">${yd.any?'Τι να τα κάνω;':'Δεν έγραψες κανένα έξοδο. Αν ξέχασες κάτι, πρόσθεσέ το πρώτα, π.χ. χθες καφές 3.'}</p><div class="acts">${(S.pots||[]).map(x=>`<button data-left="${esc(x.id)}">Κουμπαράς: ${esc(x.name)}</button>`).join('')}<button data-left="aside">Στην άκρη</button><button data-left="">${S.daily?'Στο υπόλοιπο':'Στις επόμενες μέρες'}</button></div></div>`:'';left0=lo;
   $('debts').innerHTML=(S.debts||[]).length?S.debts.map(x=>`<div class="row">${icon('Χρωστούμενα')}<span><span>${esc(x.who)} · ${eur(x.c)}</span><span class="soft">${owing(x)?'Χρωστάς':'Σου χρωστά'} από ${day(x.d)}</span></span><button data-sheet="settle" data-id="${esc(x.id)}">${owing(x)?'Τα έδωσα':'Μου τα έδωσε'}</button></div>`).join(''):'<p>Κανείς δεν χρωστάει τίποτα.</p>';
-  const ds0=S.debts||[],sumd=o=>ds0.filter(x=>owing(x)===o).reduce((a,x)=>a+x.c,0),nl=(S.limits||[]).length;
+  const ds0=S.debts||[],sumd=o=>ds0.filter(x=>owing(x)===o).reduce((a,x)=>a+x.c,0);
   const yr=m.t.slice(0,4),ms=[...new Set(L.filter(([,e])=>e.c<0&&!off(e)).map(([,e])=>e.d.slice(0,7)))].sort().reverse(),ys=[...new Set(ms.map(x=>x.slice(0,4)))];$('s-review').textContent='Το '+(ys[0]||yr)+' σου σε stories';
   $('rlist').innerHTML=ys.map(y=>`<button class="main" data-story="${y}" style="min-height:60px;font-size:18px">Το ${y} σου</button>`).join('')+ms.map(x=>`<button data-story="${x}" style="background:var(--card)">${at(x+'-01').toLocaleDateString('el-GR',{month:'long',year:'numeric'})}</button>`).join('')||'<p class="soft">Γράψε μερικά έξοδα πρώτα.</p>';
   $('s-can').textContent='Δες πριν αγοράσεις';$('s-pots').textContent=(S.pots||[]).length?eur(m.potted)+' μαζεμένα':'Μάζεψε για κάτι';
   $('s-debts').textContent=ds0.length?[sumd(false)?'Σου χρωστάνε '+eur(sumd(false)):'',sumd(true)?'Χρωστάς '+eur(sumd(true)):''].filter(Boolean).join('. '):'Δανεικά με φίλους';
-  $('s-limits').textContent=nl?nl+(nl===1?' κατηγορία':' κατηγορίες'):'Ανά κατηγορία';
-  const subs=S.rec.filter(r=>r.kind==='out'&&r.sub),sm=subs.reduce((a,r)=>a+r.c,0);$('s-subs').textContent=sm?eur(sm*12)+' τον χρόνο':'Netflix, Spotify';$('subsum').textContent=sm?`${eur(sm)} τον μήνα, δηλαδή ${eur(sm*12)} τον χρόνο.`:'Netflix, Spotify, γυμναστήριο. Θα βλέπεις πόσο κοστίζουν όλες μαζί τον χρόνο.';
+  const subs=S.rec.filter(r=>r.kind==='out'&&r.sub),sm=subs.reduce((a,r)=>a+r.c,0);$('subsum').textContent=sm?`${eur(sm)} τον μήνα, δηλαδή ${eur(sm*12)} τον χρόνο.`:'Netflix, Spotify, γυμναστήριο. Θα βλέπεις πόσο κοστίζουν όλες μαζί τον χρόνο.';
   const due=[...m.late,...m.bills,...(m.fut&&gap(m.t,m.fut.d)<8?[m.fut]:[])];
   $('due').innerHTML=due.length?'<h2>Σε εκκρεμότητα</h2><div class="card">'+due.map(o=>`<div class="row" style="flex-wrap:wrap"><span${o.d<=m.t?' style="flex:1 1 100%"':''}><span>${esc(o.r.name)} · ${eur(o.r.c)}</span><span class="soft">${o.d<=m.t?'Από ':''}${day(o.d)}</span></span><button class="${o.d<=m.t?'main':''}" data-ok="${esc(o.id)}">${o.r.kind==='in'?'Μπήκε':'Πληρώθηκε'}</button>${o.d<=m.t?`<button data-skip="${esc(o.id)}">Όχι αυτόν τον μήνα</button>`:''}</div>`).join('')+'</div>':'';
   $('last').innerHTML=byDay(L,6)||'<div class="card"><p class="soft">Γράψε το πρώτο σου έξοδο στο πεδίο πιο πάνω.</p></div>';
@@ -443,13 +437,13 @@ function draw(){
   $('lims').innerHTML=Object.keys(CATS).map(c=>`<button class="row" data-sheet="limit" data-id="${esc(c)}">${icon(c)}<span>${esc(c)}</span><b style="font-weight:500">${limit(c)?eur(limit(c))+' τον μήνα':'Χωρίς όριο'}</b></button>`).join('');
   $('xday').textContent=eur(Math.max(0,m.per));$('xdayt').textContent=S.daily?'Το όρισες εσύ':'Υπολογίζεται από το υπόλοιπο';$('xbal').textContent=eur(m.bal);const as=accts();$('xhow').textContent=as.length?'Σύνολο από '+as.length+(as.length===1?' λογαριασμό':' λογαριασμούς'):'Κάρτα και μετρητά μαζί';$('xfix').hidden=!!as.length;
   $('defa').innerHTML=accSel(curA(),'Ο βασικός μου λογαριασμός','dsel');$('hint').textContent='Για έσοδο: +50 δώρο. Για άλλη μέρα: χθες σουβλάκι 4';
-  $('s-accts').textContent=as.length?as.length+(as.length===1?' λογαριασμός':' λογαριασμοί'):'Πειραιώς, Revolut';$('xbtn').hidden=!multi();
+  $('xbtn').hidden=!multi();
   $('atext').textContent=as.length?'Σύνολο '+eur(m.bal)+'. Πάτα έναν για να τον αλλάξεις.':'Χώρισε το υπόλοιπό σου σε λογαριασμούς και διάλεγε από ποιον πληρώνεις.';
   $('xaccs').innerHTML=$('alist').innerHTML=as.map(x=>`<button class="row" data-sheet="acct" data-id="${esc(x.id)}"><i class="ic" style="background:#1c8178"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/> <path d="M14 18v-7"/> <path d="M18 18v-7"/> <path d="M3 22h18"/> <path d="M6 18v-7"/></svg></i><span>${esc(x.name)}</span><b>${eur(accBal(x))}</b></button>`).join('');$('xgoal').textContent=eur(S.goal)+' τον μήνα';$('xsaved').textContent='Στην άκρη τώρα: '+eur(m.saved);$('moved').hidden=!m.saved;
   const since=S.backup||Math.min(S.bal.t,...[...E.keys()].filter(i=>i.startsWith('e_')).map(i=>parseInt(i.slice(2,10),36)||Infinity)),age7=Math.floor((Date.now()-since)/864e5);
   $('remind').hidden=!E.size||age7<7;$('rtext').textContent=(S.backup?`Το τελευταίο είναι πριν από ${age7} μέρες.`:'Δεν έχεις κρατήσει κανένα ακόμα.')+' Τα έξοδά σου υπάρχουν μόνο εδώ.';
   $('xback').textContent='Τα δεδομένα μένουν μόνο σε αυτή τη συσκευή. '+(S.backup?'Τελευταίο αντίγραφο: '+day(iso(new Date(S.backup)))+'.':'Δεν έχεις κρατήσει ακόμα αντίγραφο.');
-  for(const k of['in','out','sub'])$(k+'s').innerHTML=S.rec.filter(r=>k==='sub'?r.sub:r.kind===k&&!r.sub).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα${r.sub?', '+eur(r.c*12)+' τον χρόνο':''}</span></span><b>${eur(r.c)}</b></button>`).join('')||`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':k==='sub'?'Καμία συνδρομή ακόμα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`;
+  for(const k of['in','out','sub'])$(k+'s').innerHTML=S.rec.filter(r=>k==='sub'?r.sub:r.kind===k&&!r.sub).map(r=>`<button class="row" data-sheet="rec" data-id="${esc(r.id)}"><span><span>${esc(r.name)}</span><span class="soft">Στις ${+r.day} κάθε μήνα${r.sub?', '+eur(r.c*12)+' τον χρόνο':''}</span></span><b>${eur(r.c)}</b></button>`).join('')||(k==='sub'?'':`<p class="soft" style="margin-bottom:10px">${k==='in'?'Δεν έχεις βάλει σταθερό έσοδο. Ο υπολογισμός γίνεται ως το τέλος του μήνα.':'Π.χ. ενοίκιο, ρεύμα, ίντερνετ.'}</p>`);
 }
 
 const fld=(id,l,v,x='')=>`<label>${l}<input id="${id}" value="${esc(v)}" autocomplete="off" ${x}></label>`,num='inputmode="decimal"',plain=c=>c==null?'':(Math.abs(c)/100).toFixed(2).replace('.',',').replace(/,00$/,'');
@@ -516,7 +510,6 @@ $('fd').onsubmit=async ev=>{ev.preventDefault();const{k,id,kind}=sheet;
 $('ddel').onclick=async()=>{const{k,id}=sheet;if(k==='acct'){const old=S;if(synced)await run(()=>store.put('settings',{...S,streak:seal(),accts:S.accts.map(x=>x.id===id?{...x,gone:true}:x)}),'Ο λογαριασμός σβήστηκε. Οι κινήσεις του μένουν στο ιστορικό.',()=>store.put('settings',{...S,accts:old.accts}))}
   else if(k==='entry'&&E.get(id)?.r==='move'){const o=id.replace(/_a$/,'_b'),x={...E.get(id)},y=E.get(o)&&{...E.get(o)};await run(async()=>{await store.del(id);await store.del(o)},'Διαγράφηκε',async()=>{await store.put(id,x);if(y)await store.put(o,y)})}
   else if(k==='entry'){const e={...E.get(id)};await run(()=>store.del(id),'Διαγράφηκε',()=>store.put(id,e))}else if(k==='settle'){const b=S.debts;if(synced)await run(()=>store.put('settings',{...S,debts:b.filter(x=>x.id!==id)}),'Το χρωστούμενο σβήστηκε',()=>store.put('settings',{...S,debts:b}))}else if(k==='pot'){const x=S.pots.find(x=>x.id===id);if(synced)await run(()=>store.put('settings',{...S,pots:S.pots.filter(x=>x.id!==id)}),'Ο κουμπαράς σβήστηκε. Τα χρήματα γύρισαν στο υπόλοιπο.',()=>store.put('settings',{...S,pots:[...(S.pots||[]),x]}))}else{const rec=S.rec;if(synced)await run(()=>store.put('settings',{...S,rec:rec.filter(r=>r.id!==id)}),'Διαγράφηκε',()=>store.put('settings',{...S,rec}))}$('dlg').close()};
-$('more').onclick=()=>$('menu').showModal();$('mx').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
 $('dx').onclick=()=>$('dlg').close();
 $('toast').lastElementChild.onclick=()=>{const u=undo;$('toast').hidden=true;if(u)run(u)};
 const add=async(p,cat,d=today(),a=curA())=>{const id='e_'+uid(),l=cat&&d.slice(0,7)===today().slice(0,7)&&limit(cat),left=l?l-spentCat(cat,today().slice(0,7))+p.c:0,t=stamp(d,a),old=t<=base(a).t;fresh={id,t:Date.now()};
@@ -539,7 +532,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(d.tab){if(d.tab==='month'){scrub=null;hotCat=''}if(d.tab==='month')shown=today().slice(0,7);tab=d.tab;$('big')._now=$('mout')._now=0;$('big')._to=$('mout')._to=null;go(tab);$('hist').scrollLeft=1e6}
   if(b.id==='anew')open(accts().length?'acct':'split');
   if(d.story)story(d.story);
-  if(d.go){if($('menu').open)$('menu').close();go(d.go);if(d.go==='can')$('cq').focus();if(d.go==='find'){$('fin').value='';findCat='';findAll=false;drawFind();$('fin').focus()}}
+  if(d.go){go(d.go);if(d.go==='can')$('cq').focus();if(d.go==='find'){$('fin').value='';findCat='';findAll=false;drawFind();$('fin').focus()}}
   if(d.wish!==undefined&&wish){const x=wish;$('afford').innerHTML='';wish=null;if(d.wish==='buy')pickAcct(false,x.n+', '+eur(-x.c)).then(a=>a!==null&&add(x,x.cat,today(),a)).then(ok=>{if(ok){$('cq').value='';go('home')}});if(d.wish==='pot'){$('cq').value='';go('pots');open('pot');$('dn').value=x.n;$('da').value=plain(x.c)}}
   if(d.left!==undefined&&left0>0){const x=left0,old=S,to=d.left,pt=(S.pots||[]).find(y=>y.id===to);
     if(synced)run(()=>store.put('settings',{...old,asked:today(),...(pt?{pots:old.pots.map(y=>y.id===to?{...y,c:y.c+x}:y)}:to==='aside'?{kept:old.kept+x}:{})}),pt?`Μπήκαν ${eur(x)}: ${pt.name}`:to==='aside'?`Μπήκαν ${eur(x)} στην άκρη`:S.daily?'Έμειναν στο υπόλοιπο':'Μοιράστηκαν στις επόμενες μέρες',()=>store.put('settings',old))}
